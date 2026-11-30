@@ -14,6 +14,10 @@
 - The session event's k is 'arcade' when the game runs inside the Nibble This machine (else 'app' or 'web').
 - Identity: the website and the Nibble This arcade keep separate browser storage, so a player who plays in both gets two anonymous accounts (two names, two waffle totals). The link code flow (Profile > Link another device / Use a link code) joins them.
 
+## v70 fixes (live)
+- Badges follow the profile: onProfileReady also calls rpc my_badges (bonkless / ultra-bonkless from rewards and level_progress, badge:<id> rewards, grumblemax from cleared_at) and adds them quietly to bonkd-badges. onProfileReady runs again right after a link code or email sign-in, so progress shows without a reload.
+- After GRUMBLEMAX pops, his waffles fly to Todd after 3.2 s (7 s on normal levels): on the lair floor they blend into the painted waffle heap (player read them as invisible). While more special waffles are queued in levelup, each name holds 1.6 s instead of 3.8.
+
 ## v69 email sign-in (preview first)
 - Goal (user): players never worry about where they play. A player saves their waffles with an email + 6-digit code once per device; after that the website, the Nibble This arcade and any phone or computer share one profile. Planned next: Nibble This sends a signed per-member player ID so arcade players need no email at all (asked CD).
 - Client: profile card modes email (Send code) and code (6 digits, Back returns to email); the create card's link and the profile page's no-profile link say "Played before? Sign in with email"; after creating a handle the email card is offered once; the profile page button reads "Save with email" or "Saved to a•••@domain". The old link-code buttons are hidden (the functions still exist).
