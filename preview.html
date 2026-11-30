@@ -2247,7 +2247,7 @@ function update(dt){
     if(c.stage<0){c.stage=0;pop(T.name+'!',x,y,'#ffd23f',T.v>=2000?38:32,2);pop('+'+T.v.toLocaleString()+' WAFFLES',x,y+36*S,'#8ee26b',22,2);pops[pops.length-1].rot=0;sfx.win();burst(x,y,'#ffd23f',T.v>=2000?28:16);
       if(T.v>=2000){shake=.5;pop(T.v>=10000?'JACKPOT!':'WHOA!',x,y-46*S,C.red,T.v>=10000?60:46,1.8)}}
     if(c.stage===0&&c.t>1.4)c.stage=1;
-    if(c.stage===1&&c.t>3.8)showCur=null}
+    if(c.stage===1&&c.t>(state==='levelup'&&showQ.length?1.6:3.8))showCur=null}
 
   // weather (thunderhead)
   flashT=Math.max(0,flashT-dt); if(bolt){bolt.age+=dt;if(bolt.age>.3)bolt=null}
@@ -2280,7 +2280,7 @@ function update(dt){
   gifts=gifts.filter(g=>!g.gone);
   for(const w of wafs){
     w.age+=dt;
-    if(state==='levelup'&&levelT>7&&!w.home){w.home=true;w.land=false}
+    if(state==='levelup'&&levelT>(ghost.mega?3.2:7)&&!w.home){w.home=true;w.land=false}
     if(w.home){const tx=bear.x,ty=GY-96*S;w.x+=(tx-w.x)*Math.min(1,dt*6);w.y+=(ty-w.y)*Math.min(1,dt*6);w.rot+=8*dt}
     else if(!w.land){w.vy+=w.g*dt;w.x+=w.vx*dt;w.y+=w.vy*dt;w.rot+=w.vr*dt;
       if(w.x<20*S||w.x>W-20*S){w.vx*=-.7;w.x=clamp(w.x,20*S,W-20*S)}
@@ -2570,6 +2570,8 @@ function settingClean(p,s){return setLv(s).every(i=>p[i]&&p[i].k)}
 function toast(img,small,name){BTQ.push({img,small,name});showBadgeToast()}
 async function onProfileReady(){if(!SB)return;
   try{const {data}=await SB.rpc('my_progress');if(Array.isArray(data))progMerge(data)}catch(e){}
+  /* badges follow the profile: earned on another device, they show here too (quietly, no toasts) */
+  try{const {data}=await SB.rpc('my_badges');if(Array.isArray(data)){const h=badgeHave();let ch=0;for(const id of data)if(BADGES.some(b=>b[0]===id)&&!h.has(id)){h.add(id);ch=1;ntSend({type:'badge',id})}if(ch)localStorage.setItem('bonkd-badges',JSON.stringify([...h]))}}catch(e){}
   /* badges earned before rewards existed are paid quietly once */
   for(const id of badgeHave())if(PAID.has(id))claimBadge(id,true)}
 async function claimBadge(id,quiet){
@@ -2709,7 +2711,7 @@ async function emailVerify(token){
   if(error||!data||!data.session&&!data.user)return{ok:false,reason:'bad_otp'};
   if(data.session)myId=data.session.user.id;
   if(f.mode==='switch'&&f.merge){try{await SB.rpc('absorb_merge',{p_code:f.merge})}catch(e){}}
-  emailFlow=null;await refreshEmail();track('email_saved',{lv:null,k:f.mode});return{ok:true}}
+  emailFlow=null;await refreshEmail();track('email_saved',{lv:null,k:f.mode});setTimeout(()=>{try{onProfileReady()}catch(e){}},300);return{ok:true}}
 let dayInfo=null;
 window.bonkdRefreshMe=()=>SB?loadMe():Promise.resolve();
 async function loadMe(){try{const {data}=await SB.rpc('my_profile');prof=data||{};if(prof.id)myId=prof.id}catch(e){}try{const {data}=await SB.rpc('daily_lives');if(data&&data.day)dayInfo=data}catch(e){}renderProfile()}
@@ -2872,7 +2874,7 @@ $('pfForm').addEventListener('submit',async e=>{
       let {data,error}=await SB.rpc('use_move_code',{p_code:code}); if(error)throw error;
       if(data&&data.reason==='switch_needed'){await SB.auth.signOut();await newSession();({data,error}=await SB.rpc('use_move_code',{p_code:code}));if(error)throw error}
       if(!data.ok)return pfFail(data.reason);
-      $('profile').hidden=true; pop('LINKED! HI, '+data.nick.toUpperCase()+'!',W/2,H*.3,C.gold,30,1.8);
+      $('profile').hidden=true; pop('LINKED! HI, '+data.nick.toUpperCase()+'!',W/2,H*.3,C.gold,30,1.8);setTimeout(()=>{try{onProfileReady()}catch(e){}},300);
     }else{
       const {data,error}=await SB.rpc('save_profile',{p_nick:nick}); if(error)throw error; track('profile_saved',{lv:null});
       if(!data.ok)return pfFail(data.reason);
