@@ -17,6 +17,9 @@
 ## ON HOLD: economy reset (user, Nov 30)
 - plans/economy_reset.md holds the approved new waffle payouts and store prices. Do NOT apply until the user says "let's make the leaderboard changes" (the move to CD's Nibble This leaderboard). Players keep supers they own.
 
+## Tournaments plan (user, Nov 30)
+- plans/tournaments.md: tournaments are a clean slate with rules set per tournament; a BASIC tournament carries in nothing earned (no hard mode, no beaten-the-game perks, no owned supers).
+
 ## Nibble This: what we can use (Nov 30)
 - Docs: nibblethis.wtf/developers (guide.md, tools.md) block AI fetchers (robots_disallowed; user told CD). The connector's game_bridge, tool_bridge, dev_desk, edit_game, send_game now need the Builder Pass (15 coffees a year, in the app: Donate -> Get a pass).
 - edit_game (current schema): per-item add/change (only the fields sent), remove_items (players keep them), up to 100 items, secret:true per item (hidden even from the locked count), price per item in coffees ($4 each, 0 = off sale) sold through the game's shop via a nibbles-shop:buy message (details in game_bridge), anti-cheat max_score and min_seconds, item_pictures.
