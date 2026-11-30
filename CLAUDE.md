@@ -23,6 +23,11 @@
 - The machine already sends BONKD the member's Nibble count (bonkd:wallet, CD's host code). A display name could come the same way; using it as a login needs a signed player ID (asked CD Nov 30). CD is building a Nibble This leaderboard.
 - BONKD's own wallet (user, Nov 30): 0x6e62941A0514fc95660b6b6A20137C517F9117Fb. Real-money sales inside the machine need the Nibble This team's OK.
 
+## v72 (live): difficulty (user, Nov 30: obts beats it easily on his phone)
+- One top speed for every input: in play, Todd's move is capped at KEYSPD (720*S/s) and the drag target can lead him by at most 90*S, so a thumb flick no longer teleports him (phone bonks per clear were 3-7x lower than on computer). Not capped during supers, menu, story or chapters.
+- Hard mode (hardMode()) once a player has beaten GRUMBLEMAX (isCleared): Grumble x1.5 health (boss 270), throws 20% sooner, lightning 25% more often, Booster drops less often (x1.6 wait when unarmed, x1.3 between drops). Tester runs stay normal (isCleared is false for them).
+- Tournaments: while a tournament is live (tour.live) hardMode is off, so every player competes at the same difficulty (user).
+
 ## v71 (live)
 - The handle prompt after a level clear shows once per device ever (bonkd-askedname), not every session, and reads "Pick your HANDLE": "Your waffles save on their own. Pick a name for the Leaderboard." (waffles always saved automatically; the old "Save your WAFFLES!" wording made players think they weren't).
 

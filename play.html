@@ -824,6 +824,8 @@ function superDmg(tier){return SUPER_FIX[tier]||12}
 /* lives: 3 for everyone, +1 per Nibble in the wallet connected on nibblethis.wtf (up to 25 more),
    plus lives bought with waffles (1,000 each, 10 per 24 hours), banked between runs. Free lives are spent first. */
 /* beaten the game: on this device, or on the player's profile (follows them across devices) */
+/* v72 hard mode (user): once a player has beaten GRUMBLEMAX, every run is tougher */
+function hardMode(){try{if(tour&&tour.live)return false; /* tournaments: everyone plays at the same difficulty (user) */return isCleared()}catch(e){return false}}
 function isCleared(){if(JUMP||FXTEST||WSEQ)return false; /* v63: tester runs always play like a first run (chapters, no free juice) */ return !!store('bonkd-cleared')||!!(wallet.cleared&&wallet.cleared())}
 const LIFE_PRICE=1000,LIFE_DAY_MAX=10,BASE_LIVES=3,NIB_MAX=25;
 let nibbles=0,shownLives=-1;
@@ -1342,7 +1344,7 @@ $('chGo').onclick=chapGo;
 document.addEventListener('visibilitychange',()=>{if(document.hidden)setPause(true)});
 
 function resetBoard(){strike=null;zaps=[];limps=[];showQ=[];showCur=null;items=[];pops=[];sparks=[];shots=[];gifts=[];buns=[];animals=[];impacts=[];splats=[];wafs=[];angel=null;slowT=0}
-function setGhost(){lvTop=null;ghost.mega=false;ghost.roarT=0;megaK=1;$('bossName').textContent='GRUMBLE';ghost.pose=null;ghost.fxT=0;ghost.offT=0;ghost.throwA=0;ghost.hold=0;$("hud").classList.remove("intro");ghost.blanket=0;ghost.itch=0;ghost.quills=0;ghost.max=grumHP(level);ghost.hp=ghost.max;ghost.ko=false;ghost.koT=0;ghost.yOff=-280*S;ghost.splat=0;ghost.throwT=1.6;ghost.say=null;ghost.sayT=2.5;ghost.kdT=-1;ghost.kd=0;strike=null;zapT=6;lvStats={hits:0,bonks:0,waffles:0};updateHp()}
+function setGhost(){lvTop=null;ghost.mega=false;ghost.roarT=0;megaK=1;$('bossName').textContent='GRUMBLE';ghost.pose=null;ghost.fxT=0;ghost.offT=0;ghost.throwA=0;ghost.hold=0;$("hud").classList.remove("intro");ghost.blanket=0;ghost.itch=0;ghost.quills=0;ghost.max=Math.round(grumHP(level)*(hardMode()?1.5:1));ghost.hp=ghost.max;ghost.ko=false;ghost.koT=0;ghost.yOff=-280*S;ghost.splat=0;ghost.throwT=1.6;ghost.say=null;ghost.sayT=2.5;ghost.kdT=-1;ghost.kd=0;strike=null;zapT=6;lvStats={hits:0,bonks:0,waffles:0};updateHp()}
 function updateHp(){const el=$('hp');el.style.width=Math.max(0,ghost.hp/ghost.max*100)+'%';el.style.background=ghost.hp/ghost.max<.35?'#df3a4e':'#8ee26b';$('lvl').textContent=bossMode?'BOSS':'LV '+level}
 
 function start(m,rp){
@@ -1543,7 +1545,7 @@ function ghostThrow(){
   }
   ghost.squash=.3; ghost.throwA=.4; ghost.throwD=.4; sfx.whoosh();
   const fast=Math.max(.5,1.45-level*.06-lvlTime*.006)*(level<=2?1.15:1);
-  ghost.throwT=fast*(.75+rng()*.5);
+  ghost.throwT=fast*(.75+rng()*.5)*(hardMode()?.8:1);
 }
 /* test switches (?test, ?lv=, &fx) only work for testers: add &k=<tester key> once and this device remembers it.
    Only the key's hash is in the page, so the switches can't be found or turned on from the source. */
@@ -2017,7 +2019,7 @@ function finishChapter(){const h=chap;if(!h)return;if(h.c.k==='oat'&&!bear.oat){
 function skipChapter(){if(!chap)return;track('chapter_skip',{k:chap.c.k,n:chap.t*10});finishChapter()}
 /* ---------- the boss: Grumble's Hideout. Grumble tosses waffles into his cauldron, gobbles the magic waffle it spits out, and swells into GRUMBLEMAX ---------- */
 function bgPt(u,v){const a=bgArt();if(!a)return{x:u*W,y:v*H};const I=SPR[a[0]].img,iw=I.naturalWidth,ih=I.naturalHeight,dy=a[1]*ih,gy=GY+8*BSC,k=bgFit(iw,ih,dy,gy),w=iw*k,h=ih*k;let x=(W-w)/2+u*w;if(a[2])x=W-x;return{x,y:gy-dy*k+v*h}}
-function startBoss(){$('clear').hidden=true;bossMode=true;bossPhase=1;rageT=-1;drips=[];bgKey='';setGhost();ghost.max=ghost.hp=180;updateHp();$('lvl').textContent='BOSS';
+function startBoss(){$('clear').hidden=true;bossMode=true;bossPhase=1;rageT=-1;drips=[];bgKey='';setGhost();ghost.max=ghost.hp=hardMode()?270:180;updateHp();$('lvl').textContent='BOSS';
   state='bossintro';bossI={t:0,tossed:0,fl:[],magic:null,glow:0};ghost.hold=0;ghost.yOff=0;ghost.pose=null;ghost.x=W+120*S;ghost.y=H*.3;
   bear.weapon=null;bear.jello=null;items=[];gifts=[];shots=[];angel=null;beamer=null;strike=null;angelT=99;playLevel();
   const n=$('lvNum');n.textContent='';for(const ch of 'BOSS'){const sp=document.createElement('span');sp.textContent=ch;n.append(sp)}$('lvName').textContent=BOSS_SCENE.n;ntLevel();
@@ -2160,7 +2162,11 @@ function update(dt){
   if(canMove()&&kd){keyV=Math.min(1,keyV+dt*7);bear.tx=bear.x+kd*KEYSPD*S*keyV/12}else keyV=0;
   if(!bear.ko){
     if(state!=='chapter'&&state!=='menu'){const hw=(bear.gs>1.3?64:44)*S*bear.gs;bear.tx=clamp(bear.tx,hw,W-hw)}
-    const nx=bear.x+(bear.tx-bear.x)*Math.min(1,dt*12);
+    /* v72: one top speed for every input (user: phones were far easier; a flick used to move Todd across the screen instantly) */
+    const cap=(state==='play'||state==='levelup'||state==='clear')&&!superBG;
+    if(cap){const lead=90*S;bear.tx=clamp(bear.tx,bear.x-lead,bear.x+lead)}
+    let nx=bear.x+(bear.tx-bear.x)*Math.min(1,dt*12);
+    if(cap){const mx=KEYSPD*S*dt;nx=bear.x+clamp(nx-bear.x,-mx,mx)}
     bear.vx=(nx-bear.x)/Math.max(dt,1e-3); bear.x=nx;
   } else bear.vx*=.9;
   bear.aimT=Math.max(0,(bear.aimT||0)-dt);
@@ -2232,11 +2238,11 @@ function update(dt){
     /* the target follows Todd while Grumble charges, then locks for the last 40% so a quick step dodges it */
     if(strike&&strike.t<strike.warn*.6)strike.tx+=(clamp(bear.x,40*S,W-40*S)-strike.tx)*Math.min(1,dt*4);
     if(strike&&!strike.locked&&strike.t>=strike.warn*.6){strike.locked=1;sfx.crackle()}
-    if(strike){strike.t+=dt;if(strike.t>=strike.warn){const x=strike.tx;strike=null;zapT=Math.max(5,13-level*.5)*rnd(.8,1.2);doStrike(x)}}
+    if(strike){strike.t+=dt;if(strike.t>=strike.warn){const x=strike.tx;strike=null;zapT=Math.max(5,13-level*.5)*rnd(.8,1.2)*(hardMode()?.75:1);doStrike(x)}}
     const armed=!!bear.weapon||!!bear.jello, busy=!!angel||gifts.length>0||ghost.yOff<-30*S||!!superBG;
-    if(!armed&&!busy)angelT=Math.min(angelT,1.6+rng()*1.4);
+    if(!armed&&!busy)angelT=Math.min(angelT,(1.6+rng()*1.4)*(hardMode()?1.6:1));
     if(!busy)angelT-=dt*(armed?.35:1)*(bossMode?1.8:1);
-    if(angelT<=0&&!busy){spawnAngel();angelT=(TEST&&!JUMP)||WSEQ?4:12+rng()*4}
+    if(angelT<=0&&!busy){spawnAngel();angelT=(TEST&&!JUMP)||WSEQ?4:(12+rng()*4)*(hardMode()?1.3:1)}
   }
   /* the clear card follows soon after the last waffle is grabbed (user: the wait was too long); a special waffle's name only needs its first 1.4 s */
   if(state==='levelup'){levelT+=dt;if(levelT>2&&!wafs.length&&(!showCur||showCur.t>1.6)&&!showQ.length){clrT+=dt;if(clrT>.45)showClear()}else clrT=0}
