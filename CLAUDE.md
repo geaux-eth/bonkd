@@ -14,6 +14,9 @@
 - The session event's k is 'arcade' when the game runs inside the Nibble This machine (else 'app' or 'web').
 - Identity: the website and the Nibble This arcade keep separate browser storage, so a player who plays in both gets two anonymous accounts (two names, two waffle totals). The link code flow (Profile > Link another device / Use a link code) joins them.
 
+## ON HOLD: economy reset (user, Nov 30)
+- plans/economy_reset.md holds the approved new waffle payouts and store prices. Do NOT apply until the user says "let's make the leaderboard changes" (the move to CD's Nibble This leaderboard). Players keep supers they own.
+
 ## Nibble This: what we can use (Nov 30)
 - Docs: nibblethis.wtf/developers (guide.md, tools.md) block AI fetchers (robots_disallowed; user told CD). The connector's game_bridge, tool_bridge, dev_desk, edit_game, send_game now need the Builder Pass (15 coffees a year, in the app: Donate -> Get a pass).
 - edit_game (current schema): per-item add/change (only the fields sent), remove_items (players keep them), up to 100 items, secret:true per item (hidden even from the locked count), price per item in coffees ($4 each, 0 = off sale) sold through the game's shop via a nibbles-shop:buy message (details in game_bridge), anti-cheat max_score and min_seconds, item_pictures.
