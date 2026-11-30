@@ -14,6 +14,15 @@
 - The session event's k is 'arcade' when the game runs inside the Nibble This machine (else 'app' or 'web').
 - Identity: the website and the Nibble This arcade keep separate browser storage, so a player who plays in both gets two anonymous accounts (two names, two waffle totals). The link code flow (Profile > Link another device / Use a link code) joins them.
 
+## Nibble This: what we can use (Nov 30)
+- Docs: nibblethis.wtf/developers (guide.md, tools.md) block AI fetchers (robots_disallowed; user told CD). The connector's game_bridge, tool_bridge, dev_desk, edit_game, send_game now need the Builder Pass (15 coffees a year, in the app: Donate -> Get a pass).
+- edit_game (current schema): per-item add/change (only the fields sent), remove_items (players keep them), up to 100 items, secret:true per item (hidden even from the locked count), price per item in coffees ($4 each, 0 = off sale) sold through the game's shop via a nibbles-shop:buy message (details in game_bridge), anti-cheat max_score and min_seconds, item_pictures.
+- The machine already sends BONKD the member's Nibble count (bonkd:wallet, CD's host code). A display name could come the same way; using it as a login needs a signed player ID (asked CD Nov 30). CD is building a Nibble This leaderboard.
+- BONKD's own wallet (user, Nov 30): 0x6e62941A0514fc95660b6b6A20137C517F9117Fb. Real-money sales inside the machine need the Nibble This team's OK.
+
+## v71 (live)
+- The handle prompt after a level clear shows once per device ever (bonkd-askedname), not every session, and reads "Pick your HANDLE": "Your waffles save on their own. Pick a name for the Leaderboard." (waffles always saved automatically; the old "Save your WAFFLES!" wording made players think they weren't).
+
 ## v70 fixes (live)
 - Badges follow the profile: onProfileReady also calls rpc my_badges (bonkless / ultra-bonkless from rewards and level_progress, badge:<id> rewards, grumblemax from cleared_at) and adds them quietly to bonkd-badges. onProfileReady runs again right after a link code or email sign-in, so progress shows without a reload.
 - After GRUMBLEMAX pops, his waffles fly to Todd after 3.2 s (7 s on normal levels): on the lair floor they blend into the painted waffle heap (player read them as invisible). While more special waffles are queued in levelup, each name holds 1.6 s instead of 3.8.

@@ -2838,10 +2838,10 @@ $('ppCreate').onclick=()=>openProfile('create'); $('ppLogin').onclick=()=>openPr
 $('ppRename').onclick=()=>openProfile('rename'); $('ppSwitch').onclick=()=>openProfile('login');
 $('ppPin').onclick=async()=>{try{const {data,error}=await SB.rpc('get_move_code');if(error||!data.ok)throw 0;$('ppCode').textContent=data.code;$('ppMove').hidden=false}catch(e){$('ppCode').textContent='Try again';$('ppMove').hidden=false}};
 /* one-time prompt per session, right after a level is cleared */
-window.onLevelClear=()=>{if(SB&&!!!prof.nick&&!askedSession){askedSession=true;setTimeout(()=>{if(state==='clear')openProfile('create')},700)}};
+window.onLevelClear=()=>{let asked=0;try{asked=+localStorage.getItem('bonkd-askedname')||0}catch(e){}if(SB&&!!!prof.nick&&!askedSession&&!asked){askedSession=true;try{localStorage.setItem('bonkd-askedname','1')}catch(e){}setTimeout(()=>{if(state==='clear')openProfile('create')},700)}};
 /* create / log in / change name / change PIN — all in-game */
 const PF={
-  create:{pre:'Save your',logo:'WAFFLES!',text:'Pick a handle for the Leaderboard. Make one up! You can change it anytime.',go:'Save',cancel:'Not now',swap:'Played before? Sign in with email',swapTo:'email',name:true,pin:false},
+  create:{pre:'Pick your',logo:'HANDLE',text:'Your waffles save on their own. Pick a name for the Leaderboard. You can change it anytime.',go:'Save',cancel:'Not now',swap:'Played before? Sign in with email',swapTo:'email',name:true,pin:false},
   /* v69 email sign-in: one email keeps a player's waffles everywhere (any phone or computer, the website or the Nibble This arcade) */
   email:{pre:'Keep your',logo:'WAFFLES!',text:"Enter your email and we'll send you a 6-digit code. Then your waffles follow you everywhere you play.",go:'Send code',cancel:'Not now',name:false,pin:false,email:true},
   code:{pre:'Check your',logo:'EMAIL!',text:'',go:'Done',cancel:'Back',swap:'Send a new code',swapTo:'email',name:false,pin:true},
