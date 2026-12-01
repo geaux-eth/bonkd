@@ -70,9 +70,12 @@ Every step is automatic. A person never has to fix anything by hand.
 ## 8. Decisions (user, Dec 1)
 1. **Price:** NT credits (for the pictures) plus something else, probably a mix of USD and waffles. Not settled yet. Build the store item so its price can hold any combination of credits, waffles and USD.
 2. **More than one:** yes. A member can build one hero for each Nibble they hold.
-3. **Ownership:** you can only build and play heroes you own. If you sell the Nibble, its hero locks; if you buy it back, it unlocks again. Ownership is checked through NT every time the game starts (never trusted from the page), and the hero card shows a lock instead of the hero. Players have to be told this clearly before they buy: on the store item, on the cost screen, and on the preview page before Accept ("This hero is tied to Nibble #N. If it leaves your wallet, you can't play as it.").
+3. **Ownership: the hero goes with the token (user, Dec 1).** A hero belongs to the Nibble (collection + token id), not to the person who built it. Only the current holder can build it or play it, and ownership is checked through NT every time the game starts (never trusted from the page). When the Nibble is sold, the hero moves to the new owner with it, and the seller's hero card disappears. That makes a built hero part of the Nibble's value: an upsell for holders and a perk Nibble This can feature (for example "Playable in BONKD" on the Nibble's page). Players must be told before they buy: on the store item, on the cost screen and on the preview page before Accept ("This hero belongs to Nibble #N. If you sell or send it, the hero goes with it.").
+   - One hero per token. If a Nibble already has a hero, the store shows "Already playable" instead of a buy button.
+   - The new owner keeps the art and can rename the hero.
+   - Storage is keyed by token, not by profile: hero bundles live under heroes/<collection>/<token id>.
 4. **Story:** the same picnic story for every hero. Players can rename their hero, and the story lines and cards use that name (Todd's name everywhere it appears in text). Names follow the handle rules (2-14 letters, PG-13 filter).
 
 ## 9. Still open
 - The "something else" in the price (USD and/or waffles, and how much).
-- If a hero's Nibble is sold, does the NEW owner get the already-made hero for free, or pay to build their own? (Today's rule: heroes belong to the builder; the new owner builds their own.)
+- Can a holder pay to remake a hero that already exists (new art)? Today's plan: no, one hero per token.
