@@ -67,8 +67,12 @@ Every step is automatic. A person never has to fix anything by hand.
 2. **A dry run:** one real Nibble hero made by hand through the manifest prompts (ChatGPT/Canva, user's choice), run through the pipeline, played on the test page.
 3. **NT credits:** connect the store item to NT's job API once CD ships it.
 
-## 8. Open decisions (user)
-- Is the store item paid only with NT credits, or credits plus a waffle price?
-- Can a member make more than one Nibble hero (one per Nibble they hold)?
-- If the member sells the Nibble, does the hero stay playable?
-- Should the Nibble hero get its own story line, or keep Todd's picnic story with the name swapped?
+## 8. Decisions (user, Dec 1)
+1. **Price:** NT credits (for the pictures) plus something else, probably a mix of USD and waffles. Not settled yet. Build the store item so its price can hold any combination of credits, waffles and USD.
+2. **More than one:** yes. A member can build one hero for each Nibble they hold.
+3. **Ownership:** you can only build and play heroes you own. If you sell the Nibble, its hero locks; if you buy it back, it unlocks again. Ownership is checked through NT every time the game starts (never trusted from the page), and the hero card shows a lock instead of the hero. Players have to be told this clearly before they buy: on the store item, on the cost screen, and on the preview page before Accept ("This hero is tied to Nibble #N. If it leaves your wallet, you can't play as it.").
+4. **Story:** the same picnic story for every hero. Players can rename their hero, and the story lines and cards use that name (Todd's name everywhere it appears in text). Names follow the handle rules (2-14 letters, PG-13 filter).
+
+## 9. Still open
+- The "something else" in the price (USD and/or waffles, and how much).
+- If a hero's Nibble is sold, does the NEW owner get the already-made hero for free, or pay to build their own? (Today's rule: heroes belong to the builder; the new owner builds their own.)
