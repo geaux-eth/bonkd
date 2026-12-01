@@ -899,9 +899,12 @@ function dailyUsed(){return Math.max(localUsed(),wallet.dayUsed?wallet.dayUsed()
 function spendDaily(){const n=dailyUsed()+1;try{localStorage.setItem('bonkd-lifeday',JSON.stringify({d:utcDay(),u:n}))}catch(e){}if(wallet.spendDay)wallet.spendDay(freeLives())}
 function freeLeft(){return Math.max(0,freeLives()-dailyUsed())}
 function msToReset(){const n=new Date();return Date.UTC(n.getUTCFullYear(),n.getUTCMonth(),n.getUTCDate()+1)-n.getTime()}
-function lifeBuys(){try{const d=Date.now()-864e5;return (JSON.parse(localStorage.getItem('bonkd-lifebuys')||'[]')||[]).filter(x=>x>d)}catch(e){return[]}}
+function lifeBuys(){try{const d=Date.now()+msToReset()-864e5;return (JSON.parse(localStorage.getItem('bonkd-lifebuys')||'[]')||[]).filter(x=>x>d)}catch(e){return[]}}
 function livesLeft(){if(typeof JUMP!=='undefined'&&JUMP)return 9;return freeLeft()+(wallet.lives?wallet.lives():0)}
 function freeLives(){return BASE_LIVES+Math.min(nibbles,NIB_MAX)}
+/* bought lives last until the daily reset at midnight GMT (user, Dec 1: holding Nibbles is the real bonus) */
+function localLivesDay(){try{return localStorage.getItem('bonkd-livesday')||''}catch(e){return ''}}
+function resetWords(){const t=new Date(Date.now()+msToReset()).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}),ms=msToReset(),h=Math.floor(ms/36e5),m=Math.floor(ms%36e5/6e4);return{at:t,in:(h?h+'h ':'')+m+'m'}}
 /* the host page tells the game how many Nibbles the connected wallet holds:
    iframe: parent.postMessage({type:'bonkd:wallet',nibbles:N},'*') from nibblethis.wtf; same page: window.bonkdSetNibbles(N) */
 function setNibbles(n){n=Math.max(0,Math.min(9999,Math.floor(+n||0)));const was=Math.min(nibbles,NIB_MAX);nibbles=n;
@@ -949,7 +952,7 @@ function showCont(){state='cont';$('contMsg').hidden=true;$('cont').hidden=false
 function renderCont(){toddHead();const n=livesLeft(),left=LIFE_DAY_MAX-(wallet.lifeToday?wallet.lifeToday():0),b=$('contBuy');
   $('contN').textContent=n;$('contBtn').hidden=n<1;
   b.textContent=left<1?'Bought 10 today':'Buy a life · '+LIFE_PRICE.toLocaleString();if(left>=1)b.append(wafImg());b.disabled=left<1||wallet.bal()<LIFE_PRICE;
-  $('contNote').textContent=n>0?'Use a life to keep going?':left<1?"No lives left, and you've bought your 10 for today.":wallet.bal()<LIFE_PRICE?'No lives left.':'No lives left. Buy one with waffles?'}
+  $('contNote').textContent=n>0?'Use a life to keep going?':left<1?"No lives left, and you've bought your 10 for today.":wallet.bal()<LIFE_PRICE?'No lives left.':'No lives left. Buy one with waffles? It lasts until the daily reset ('+resetWords().at+').'}
 async function useLife(){if(state!=='cont')return;
   if(JUMP){}else if(freeLeft()>0)spendDaily();else{const r=await wallet.useLife();if(!r||!r.ok){$('contMsg').textContent="Couldn't use a life. Try again.";$('contMsg').hidden=false;renderCont();return}}
   track('continue',{n:livesLeft()});$('cont').hidden=true;
@@ -961,7 +964,7 @@ function hideOut(){$('outLives').hidden=true;clearInterval(olTimer)}
 function renderOut(){const ms=msToReset(),h=Math.floor(ms/36e5),m=Math.floor(ms%36e5/6e4),sec=Math.floor(ms%6e4/1e3),p=n=>String(n).padStart(2,'0');
   $('olClock').textContent=p(h)+':'+p(m)+':'+p(sec);const have=livesLeft()>0;$('olPlay').hidden=!have;
   const left=LIFE_DAY_MAX-(wallet.lifeToday?wallet.lifeToday():0),b=$('olBuy');b.textContent=left<1?'Bought 10 today':'Buy a life · '+LIFE_PRICE.toLocaleString();if(left>=1)b.append(wafImg());b.disabled=left<1||wallet.bal()<LIFE_PRICE;b.hidden=have;
-  $('olNote').textContent=have?"You've got a life. Let's go!":'Your lives refill at midnight GMT. Back in:'}
+  $('olNote').textContent=have?"You've got a life. Let's go!":'Your lives refill at the daily reset ('+resetWords().at+' your time). Bought lives expire then too. Back in:'}
 async function buyLifeOut(){const r=await wallet.buyLife(),m=$('olMsg');
   if(r&&r.ok){track('buy_life',{n:LIFE_PRICE});m.textContent='Got a life!';snd('lifeUp')||sfx.power()}
   else m.textContent=r&&r.reason==='limit'?"You've bought 10 lives today. More tomorrow!":r&&r.reason==='not_enough'?"You don't have enough waffles.":"Couldn't reach the store. Try again.";
@@ -974,9 +977,9 @@ async function buyLife(){const r=await wallet.buyLife(),m=$('contMsg');
 let wallet={
   bal(){return Math.max(0,store('bonkd-waffles')+store('bonkd-bonus')-store('bonkd-spent'))},
   owned(){try{return new Set(JSON.parse(localStorage.getItem('bonkd-owned')||'[]'))}catch(e){return new Set()}},
-  lives(){return store('bonkd-lives')},lifeToday(){return lifeBuys().length},lifeNext(){const b=lifeBuys();return b.length?Math.min(...b)+864e5:0},
-  async buyLife(){const b=lifeBuys();if(b.length>=LIFE_DAY_MAX)return{ok:false,reason:'limit'};if(this.bal()<LIFE_PRICE)return{ok:false,reason:'not_enough'};store('bonkd-spent',store('bonkd-spent')+LIFE_PRICE);store('bonkd-lives',store('bonkd-lives')+1);b.push(Date.now());try{localStorage.setItem('bonkd-lifebuys',JSON.stringify(b))}catch(e){};return{ok:true}},
-  async useLife(){const n=store('bonkd-lives');if(n<1)return{ok:false,reason:'none'};store('bonkd-lives',n-1);return{ok:true}},
+  lives(){return localLivesDay()===utcDay()?store('bonkd-lives'):0},lifeToday(){return lifeBuys().length},lifeNext(){return Date.now()+msToReset()},
+  async buyLife(){const b=lifeBuys();if(b.length>=LIFE_DAY_MAX)return{ok:false,reason:'limit'};if(this.bal()<LIFE_PRICE)return{ok:false,reason:'not_enough'};store('bonkd-spent',store('bonkd-spent')+LIFE_PRICE);store('bonkd-lives',this.lives()+1);try{localStorage.setItem('bonkd-livesday',utcDay())}catch(e){}b.push(Date.now());try{localStorage.setItem('bonkd-lifebuys',JSON.stringify(b))}catch(e){};return{ok:true}},
+  async useLife(){const n=this.lives();if(n<1)return{ok:false,reason:'none'};store('bonkd-lives',n-1);return{ok:true}},
   async buy(k){const p=SUPER[k].price,o=this.owned();if(o.has(k))return{ok:true};if(this.bal()<p)return{ok:false,reason:'not_enough'};store('bonkd-spent',store('bonkd-spent')+p);o.add(k);try{localStorage.setItem('bonkd-owned',JSON.stringify([...o]))}catch(e){};return{ok:true}}
 };
 const PONG=['PING!','PONG!'];
@@ -2591,7 +2594,7 @@ function renderStore(){
   {const box=$('stLife');box.textContent='';const row=document.createElement('div');row.className='st-item';const img=document.createElement('img');img.alt='';img.src=toddHead();img.style.borderRadius='50%';
     const mid=document.createElement('div');const nm=document.createElement('div');nm.className='nm';nm.textContent='EXTRA LIFE';const p=document.createElement('p');
     const left=LIFE_DAY_MAX-(wallet.lifeToday?wallet.lifeToday():0),have=wallet.lives?wallet.lives():0;
-    p.textContent='Keep going after you get BONKD.';const p2=document.createElement('span');p2.className='st-left';p2.textContent=Math.max(0,left)+' of '+LIFE_DAY_MAX+' left to buy today.';p.append(p2);mid.append(nm,p);
+    p.textContent='Keep going after you get BONKD.';const p2=document.createElement('span');p2.className='st-left';p2.textContent=Math.max(0,left)+' of '+LIFE_DAY_MAX+' left to buy today.';const rw=resetWords(),p3=document.createElement('span');p3.className='st-left';p3.textContent=(have?'You have '+have+'. ':'')+'They expire at the daily reset: '+rw.at+' (in '+rw.in+').';p.append(p2,p3);mid.append(nm,p);
     const b=document.createElement('button');b.type='button';b.className='btn small buy';
     if(left<1){b.disabled=true;b.classList.add('done');b.dataset.next=wallet.lifeNext?wallet.lifeNext():0;lifeTick(b)}
     else if(stConfirm==='life'){b.textContent='Buy for '+LIFE_PRICE.toLocaleString()+'?';b.classList.add('red')}else{b.textContent=LIFE_PRICE.toLocaleString();b.append(wafImg())}
