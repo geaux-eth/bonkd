@@ -26,6 +26,9 @@
 - The machine already sends BONKD the member's Nibble count (bonkd:wallet, CD's host code). A display name could come the same way; using it as a login needs a signed player ID (asked CD Nov 30). CD is building a Nibble This leaderboard.
 - BONKD's own wallet (user, Nov 30): 0x6e62941A0514fc95660b6b6A20137C517F9117Fb. Real-money sales inside the machine need the Nibble This team's OK.
 
+## v75 (live + preview): no handles (user, Nov 30)
+- Players never pick a handle ("should all be pulled in from Nibble This"). No pop-up, no end-of-run link, no Change name button. renderProfile treats any server profile as a profile (name shown as the nick if one exists, else "Player"). Nibble This does NOT send names yet (guide: the bridge never says who the player is); asked CD to add the member's display name to nibbles-player / the idToken.
+
 ## v74 (live + preview, Nov 30)
 - Nibble This player IDs (shipped by CD; guide.md is readable again): inside the machine the game asks with {type:'nibbles-player?'} (and bonkd:ready / nibbles-pad-ready also trigger it); the machine sends {type:'nibbles-player',player,idToken,token}. idToken is ES256 (JWKS https://www.nibblethis.wtf/.well-known/jwks.json, iss https://www.nibblethis.wtf, aud = our game id, sub = player id, 1 hour). The game calls edge function nt-link (verify_jwt on, jose) which verifies it and runs nt_attach(uid, sub, aud) (service role only): first time, the sub is bound to this device's profile (table nt_players); later devices are joined to it (bonkd_absorb pours the smaller profile into the bigger one, devices repointed). Set the edge secret NT_AUD to the game id once seen in nt_players.aud to enforce the audience. The user must turn it on: Fix your game -> Player IDs -> Turn on player IDs. Events nt_link / nt_link_fail.
 - The handle prompt never pops up during a run anymore (user); the end-of-run card has a "Pick a handle for the Leaderboard" link when there's no handle.

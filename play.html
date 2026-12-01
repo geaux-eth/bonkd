@@ -675,7 +675,7 @@ body.ready #boot{opacity:0;pointer-events:none}
       <div id="ppHas" hidden>
         <div class="pp-sec"><p class="label">Character</p><div class="pp-who" id="ppWho" role="group" aria-label="Character"></div></div>
         <div class="pp-sec"><p class="label">Background</p><div class="pp-col" id="ppCol" role="group" aria-label="Background color"></div></div>
-        <div class="pp-btns"><button class="seg" id="ppRename" type="button">Change name</button><button class="seg" id="ppPin" type="button">Link another device</button><button class="seg" id="ppSwitch" type="button">Use a link code</button><button class="seg" id="ppShare" type="button">Share my card</button></div>
+        <div class="pp-btns"><button class="seg" id="ppRename" type="button" hidden>Change name</button><button class="seg" id="ppPin" type="button">Link another device</button><button class="seg" id="ppSwitch" type="button">Use a link code</button><button class="seg" id="ppShare" type="button">Share my card</button></div>
         <div class="movebox" id="ppMove" hidden><p class="label">Your link code</p><p class="code" id="ppCode"></p><p class="note">On your other phone or computer, open Settings → Profile → Use a link code and type this in. It works once, for the next 15 minutes. Both devices keep playing as you.</p></div>
       </div>
       <div class="btns"><button class="btn plain small" id="ppClose" type="button">Close</button></div>
@@ -2432,7 +2432,6 @@ function showOver(){ntScore();
   $('overNote').textContent=nb?'New best run!':'Best run '+best.toLocaleString();
   $('overWafN').textContent='waffles';
   $('saveNote').hidden=true;
-  $('overHandle').hidden=!(SB&&!(prof&&prof.nick));
   $('hud').hidden=true; $('over').hidden=false; $('chips').innerHTML=''; chipKey='';
   store('bonkd-bestlvl',Math.max(level,store('bonkd-bestlvl')));
   $('shareRun').href=xURL(runBrag());
@@ -2774,12 +2773,13 @@ async function saveRun(){
   }
 }
 function renderProfile(){
-  const has=!!!!prof.nick, key=prof.pfp||'waffle:gold';
-  $('pfShow').textContent=has?prof.nick:(SB?'No profile yet':'Offline'); $('pfEdit').hidden=!SB;
+  /* v75 (user): players never pick a handle; names will come from Nibble This. Any profile counts. */
+  const has=!!(prof.id||prof.nick), nm=prof.nick||'Player', key=prof.pfp||'waffle:gold';
+  $('pfShow').textContent=has?nm:(SB?'No profile yet':'Offline'); $('pfEdit').hidden=!SB;
   setImg($('setAv'),key); $('setAv').hidden=!has;
-  $('pfBoardLine').textContent=has?'Playing as '+prof.nick+'.':"You don't have a profile yet.";
+  $('pfBoardLine').textContent=has?'Playing as '+nm+'.':"You don't have a profile yet.";
   $('pfBoardWrap').hidden=!SB;
-  $('ppName').textContent=has?prof.nick:'No profile yet';
+  $('ppName').textContent=has?nm:'No profile yet';
   $('ppWaf').textContent=has?(+prof.waffles||0).toLocaleString()+' waffles on the board':'';
   setImg($('ppAv'),key);
   $('ppNone').hidden=has; $('ppHas').hidden=!has;
