@@ -560,6 +560,7 @@ body.ready #boot{opacity:0;pointer-events:none}
       <p class="big" id="overScore">0</p>
       <div class="ovstats"><span id="overNote">Best 0</span><span id="overWaf"><img class="wicon" alt=""><b id="overWafN">+0</b></span></div>
       <p class="note" id="saveNote" hidden></p>
+      <button class="link" id="overHandle" type="button" hidden>Pick a handle for the Leaderboard</button>
       <div class="btns"><button class="btn red" id="againBtn">Replay</button><button class="btn plain" id="menuBtn">Menu</button></div>
       <a class="sharex" id="shareRun" href="#" target="_blank" rel="noopener">Share on X</a>
       <div class="links"><button class="link" id="boardBtn2">Leaderboard</button><span class="dot">·</span><button class="link" id="storeBtn2">Waffle Store</button></div>
@@ -865,8 +866,17 @@ addEventListener('message',e=>{if(e.origin!==NT_ORIGIN||!e.data)return;const d=e
   /* the machine's on-screen stick and buttons (phones) press our keys */
   if(d.type==='nibbles-pad'){const ev=new KeyboardEvent(d.down?'keydown':'keyup',{key:d.key,code:d.code,bubbles:true,cancelable:true});
     Object.defineProperty(ev,'keyCode',{get:()=>d.keyCode});Object.defineProperty(ev,'which',{get:()=>d.keyCode});
-    (document.activeElement&&document.activeElement!==document.body?document.activeElement:document).dispatchEvent(ev)}});
-try{if(window.parent!==window)window.parent.postMessage({type:'nibbles-pad-ready'},'*')}catch(e){}
+    (document.activeElement&&document.activeElement!==document.body?document.activeElement:document).dispatchEvent(ev)}
+  if(d.type==='nibbles-player'&&d.idToken){ntTok={player:String(d.player||''),idToken:String(d.idToken)};ntLink()}});
+try{if(window.parent!==window){window.parent.postMessage({type:'nibbles-pad-ready'},'*');window.parent.postMessage({type:'nibbles-player?'},NT_ORIGIN)}}catch(e){}
+/* v74 Nibble This player IDs: inside the machine a signed-in member gets a signed idToken (ES256). The edge function nt-link checks it
+   with Nibble This's public key and joins this device to that member's one BONKD profile (nt_attach), so every phone and computer
+   they play the arcade on is the same player, with no codes and no email. */
+let ntTok=null,ntLinked='';
+function ntLink(){if(!ntTok||!SB||!myId||ntLinked===ntTok.player)return;const tk=ntTok;ntLinked=tk.player;
+  SB.functions.invoke('nt-link',{body:{idToken:tk.idToken}}).then(async({data,error})=>{
+    if(error||!data||!data.ok){ntLinked='';track('nt_link_fail',{k:String((data&&data.reason)||(error&&error.message)||'').slice(0,24)});return}
+    track('nt_link',{k:data.joined?'joined':'ok'});try{await loadMe();await onProfileReady();renderBoard()}catch(e){}}).catch(()=>{ntLinked=''})}
 let headURL='';
 /* lives icon: Todd's head sticker (cut from the approved logo head, no lump or stars), no circle behind it */
 function toddHead(){if(headURL||!SPR.todd_head)return headURL;headURL=SPR.todd_head.img.src;
@@ -1305,6 +1315,7 @@ $('olClose').onclick=hideOut;$('olBuy').onclick=buyLifeOut;$('olPlay').onclick=(
 $('contBtn').onclick=useLife;$('contEnd').onclick=()=>{if(state==='cont'){track('cont_end',{n:livesLeft()});showOver()}};$('contBuy').onclick=buyLife;
 function goMenu(){REPLAY=0;$('rpOver').hidden=true;if(state!=='menu')ntScore();$('lvlCard').hidden=true;$('areaCard').hidden=true;clearTimeout(arTimer);music('menu');state='menu';paused=false;chap=null;bossMode=false;bossI=null;drips=[];['over','cont','pause','clear','chapCard'].forEach(k=>$(k).hidden=true);$('hud').hidden=true;$('menu').hidden=false;resetBoard();Object.assign(bear,{hits:0,ko:false,koT:0,hitT:0,helmet:0,weapon:null,jello:null});level=1;bgKey='';refreshMenuBest();if(AC&&AC.state==='suspended')AC.resume()}
 $('menuBtn').onclick=goMenu;
+$('overHandle').onclick=()=>{$('overHandle').hidden=true;openProfile('create')};
 function setPause(v){if(v&&!(state==='play'||state==='levelup'))return;paused=v;if(v){$('pauseLvl').textContent=bossMode?'Boss':'Level '+level;$('pauseName').textContent=sceneName()+(areaName()?', '+areaName():'')}$('pause').hidden=!v;try{if(AC)v?AC.suspend():AC.resume()}catch(e){}}
 $('pauseBtn').onclick=()=>setPause(true);
 function syncGear(){$('gearBtn').hidden=state!=='menu'}
@@ -2164,9 +2175,9 @@ function update(dt){
     if(state!=='chapter'&&state!=='menu'){const hw=(bear.gs>1.3?64:44)*S*bear.gs;bear.tx=clamp(bear.tx,hw,W-hw)}
     /* v72: one top speed for every input (user: phones were far easier; a flick used to move Todd across the screen instantly) */
     const cap=(state==='play'||state==='levelup'||state==='clear')&&!superBG;
-    if(cap){const lead=90*S;bear.tx=clamp(bear.tx,bear.x-lead,bear.x+lead)}
+    const tq=INPUT==='touch'?1.7:1;if(cap){const lead=90*S*tq;bear.tx=clamp(bear.tx,bear.x-lead,bear.x+lead)}
     let nx=bear.x+(bear.tx-bear.x)*Math.min(1,dt*12);
-    if(cap){const mx=KEYSPD*S*dt;nx=bear.x+clamp(nx-bear.x,-mx,mx)}
+    if(cap){const mx=KEYSPD*S*dt*tq;nx=bear.x+clamp(nx-bear.x,-mx,mx)}
     bear.vx=(nx-bear.x)/Math.max(dt,1e-3); bear.x=nx;
   } else bear.vx*=.9;
   bear.aimT=Math.max(0,(bear.aimT||0)-dt);
@@ -2421,6 +2432,7 @@ function showOver(){ntScore();
   $('overNote').textContent=nb?'New best run!':'Best run '+best.toLocaleString();
   $('overWafN').textContent='waffles';
   $('saveNote').hidden=true;
+  $('overHandle').hidden=!(SB&&!(prof&&prof.nick));
   $('hud').hidden=true; $('over').hidden=false; $('chips').innerHTML=''; chipKey='';
   store('bonkd-bestlvl',Math.max(level,store('bonkd-bestlvl')));
   $('shareRun').href=xURL(runBrag());
@@ -2708,7 +2720,7 @@ async function loadTop(){
       SB=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
       const {data:{session}}=await SB.auth.getSession();
       if(session)myId=session.user.id; else await newSession();
-      await loadMe(); await loadTop(); try{onProfileReady()}catch(e){}
+      await loadMe(); await loadTop(); try{onProfileReady()}catch(e){} try{ntLink()}catch(e){}
       wallet={bal(){return Math.max(0,+prof.wallet||0)},owned(){return new Set(prof.owned||[])},
         cleared(){return !!prof.cleared},async markCleared(){if(prof.cleared)return;prof.cleared=true;try{await SB.rpc('mark_cleared')}catch(e){}},
         lives(){return +prof.lives||0},lifeToday(){return +prof.lives_today||0},lifeNext(){return prof.lives_next?Date.parse(prof.lives_next):0},
@@ -2816,7 +2828,7 @@ $('ppCreate').onclick=()=>openProfile('create'); $('ppLogin').onclick=()=>openPr
 $('ppRename').onclick=()=>openProfile('rename'); $('ppSwitch').onclick=()=>openProfile('login');
 $('ppPin').onclick=async()=>{try{const {data,error}=await SB.rpc('get_move_code');if(error||!data.ok)throw 0;$('ppCode').textContent=data.code;$('ppMove').hidden=false}catch(e){$('ppCode').textContent='Try again';$('ppMove').hidden=false}};
 /* one-time prompt per session, right after a level is cleared */
-window.onLevelClear=()=>{let asked=0;try{asked=+localStorage.getItem('bonkd-askedname')||0}catch(e){}if(SB&&!!!prof.nick&&!askedSession&&!asked){askedSession=true;try{localStorage.setItem('bonkd-askedname','1')}catch(e){}setTimeout(()=>{if(state==='clear')openProfile('create')},700)}};
+window.onLevelClear=()=>{}; /* v74 (user: still asked for a handle): no pop-up during a run; the end-of-run card offers it */
 /* create / log in / change name / change PIN — all in-game */
 const PF={
   create:{pre:'Pick your',logo:'HANDLE',text:'Your waffles save on their own. Pick a name for the Leaderboard. You can change it anytime.',go:'Save',cancel:'Not now',swap:'Already playing on another device? Use a link code',name:true,pin:false},
