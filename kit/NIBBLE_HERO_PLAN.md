@@ -62,7 +62,11 @@ Every step is automatic. A person never has to fix anything by hand.
 - **Loading:** the base game stays one self-contained load (user rule). A member's own hero is the one exception: it's the member's personal art, so it loads by itself after the game starts, and Todd shows until it's ready.
 
 ## 7. Phases
-0. **Now:** this plan, the manifest, and the HERO object refactor with Todd as bundle #1. Nothing changes for players.
+0. **Done (Dec 1, preview only; user: backend only, no UI yet):** the hero layer and the tables. Nothing changes for players.
+   - preview.html: useHero(bundle) swaps every hero art key (c_todd_*, the barrel masks m_/n_, todd_head) and the anchor tables (T2A, T2MZ, T2MZK, LMU_TANK, CROWN, T2HOLE, T2AMMO, BKEYE, T2S); useHero() puts Todd back. loadHero(url) reads a published hero.json; heroExport() writes Todd's. Visible "Todd" text (how-to lines, chapter cards, How to play) follows the hero's name (heroTxt). A pose that loads late never overwrites an active hero. Nothing calls useHero yet.
+   - kit/heroes/todd/hero.json: Todd as bundle #1 (format 1: tables plus the 277 art keys; Todd's art stays embedded in the page).
+   - Tested: a test hero (every Todd sprite turned magenta) through the menu, the opening story, every weapon held, walked and fired, Mega Beans and LIGHT-M-UP supers, bonk, KO, four chapter scenes and the ending: 0 Todd sprites drawn, and switching back restores Todd exactly.
+   - Supabase (migrations/2026-12-01_nibble_heroes.sql, applied): nibble_heroes (one row per token), hero_jobs (price as credits + waffles + USD cents, one open job per token), private Storage bucket heroes. RLS on, no policies: server code only.
 1. **The pipeline and QA,** tested on Todd's own source art (it must rebuild Todd exactly).
 2. **A dry run:** one real Nibble hero made by hand through the manifest prompts (ChatGPT/Canva, user's choice), run through the pipeline, played on the test page.
 3. **NT credits:** connect the store item to NT's job API once CD ships it.
