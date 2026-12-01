@@ -123,7 +123,7 @@ const SPEC={
 
 /* ===== BONKD's declarations (draft answers to CD's asks 2-4). Prices are the approved post-reset ones. ===== */
 const DECL={
-  coin:{id:'waffles',name:'Waffles',picture:'nt/waffle.png (to make: the w_plain sticker)',perLevelMax:25000,perDayMax:null,dayCap:'none (GEAUX: waffles are earned fairly; guard with a minimum time per level instead)',minSecondsPerLevel:20},
+  coin:{id:'waffles',name:'Waffles',picture:'nt/waffle.png',perLevelMax:25000,perDayMax:null,dayCap:'none (GEAUX)',minGapSeconds:6,minGapWhy:'level-clear payouts at least 6 s apart; fastest real clear is 8 s of play'},
   boards:[
     {id:'best-run',name:'Best run',by:'waffles in one run, highest first'},
     {id:'fastest-level',name:'Fastest level',by:'ms to clear each level, lowest first (one board per level)'},
@@ -133,11 +133,11 @@ const DECL={
   items:[
     {id:'ivy',name:'Poison Ivy Blanket Launcher',price:5000,kind:'kept',max:1},
     {id:'porcu',name:'Porcu-Popper',price:15000,kind:'kept',max:1},
-    {id:'beam',name:'Booster Beam',price:40000,kind:'kept',max:1},
+    {id:'beam',name:'Booster Beam',price:40000,kind:'kept',max:1,picture:'needed'},
     {id:'beans',name:'Mega Beans',price:100000,kind:'kept',max:1}
   ],
   counters:[
-    {id:'lives',name:'Lives',dailyRefill:3,perNibble:1,nibbleBonusMax:25,ceiling:'daily + Nibble bonus + bought',buy:{price:2500,perDay:10}}
+    {id:'lives',name:'Lives',picture:'nt/lives.png',dailyRefill:3,perNibble:1,nibbleBonusMax:25,ceiling:'daily + Nibble bonus + bought',buy:{price:2500,perDay:10}}
   ],
   options:[
     {id:'fire',name:'Fire with',choices:['space','click'],default:'space',where:'computers only'}
@@ -199,7 +199,7 @@ addEventListener('message',e=>{if(e.source!==frame.contentWindow)return;const m=
       else if(now-P.saveAt<10000)send({type:'nibbles-save-ok',error:'too-soon',wait:Math.ceil((10000-(now-P.saveAt))/1000)});
       else{P.save=m.data;P.saveAt=now;keep();send({type:'nibbles-save-ok',bytes:n,at:new Date(now).toISOString()})}break}
     case 'nibbles-save?':send({type:'nibbles-save-data',data:P.save,at:P.saveAt?new Date(P.saveAt).toISOString():null});break;
-    case 'nibbles-earn':{refill();const want=Math.max(0,Math.round(+m.amount||0)),lvMax=DECL.coin.perLevelMax,dayMax=typeof DECL.coin.perDayMax==='number'?DECL.coin.perDayMax:Infinity;
+    case 'nibbles-earn':{refill();if(Date.now()-(P.lastEarn||0)<DECL.coin.minGapSeconds*1000){send({type:'nibbles-purse',coin:'waffles',balance:P.balance,owned:P.owned,capped:true,error:'too-soon'});break}P.lastEarn=Date.now();const want=Math.max(0,Math.round(+m.amount||0)),lvMax=DECL.coin.perLevelMax,dayMax=typeof DECL.coin.perDayMax==='number'?DECL.coin.perDayMax:Infinity;
       const got=Math.min(want,lvMax,Math.max(0,dayMax-P.earnedToday));P.balance+=got;P.earnedToday+=got;keep();
       send({type:'nibbles-purse',coin:'waffles',balance:P.balance,owned:P.owned,capped:got<want});break}
     case 'nibbles-use':{const n=P.owned[m.id]||0;if(n>0){P.owned[m.id]=n-1;keep()}send({...OUT.purse(),ok:n>0});break}
