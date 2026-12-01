@@ -1,0 +1,74 @@
+# Play as your Nibble: plan (Dec 1, 2026)
+
+Goal (user): a member buys "Play as your Nibble" in the Waffle Store. Nibble This (NT) generates every asset their Nibble needs, paid with the member's own NT AI credits, and BONKD turns those images into a playable hero. BONKD pays nothing for their art. The same format is used when we add a hero ourselves. It has to be airtight before NT turns the credits feature on, and it has to work for any future game, not just BONKD.
+
+## 1. Two products, one format
+
+| | A. Your Nibble in Todd's world | B. A hero with a whole world (Carlito) |
+|---|---|---|
+| Who | any member who holds the Nibble | us (creator-made) |
+| What changes | only the hero: their Nibble replaces Todd | hero, world, story, items, waffles, music (kit/WORLD_KIT.md) |
+| Assets | 49 slots, 48 generations (kit/hero_manifest.json) | 300+ assets |
+| Paid by | the member's NT credits | us |
+
+Product A is the paid feature. Product B uses the same hero package plus the world kit.
+
+## 2. The hero package (kit/hero_manifest.json is the checklist)
+Machine-readable: every slot has an id, kind (still, 6-frame sheet, derived), the pose, what the game uses it for, the held item, the references to attach and the anchors to measure. Today it holds:
+- **Identity (3):** full body (the locked reference for every other prompt), HUD head sticker, profile portrait.
+- **Motion and story (15 sheets):** walk, run, bonked, KO, throw, cheer, angry, shock, sit and eat, sit "Huh?", eat beans, smash, eat gum, blow bubble, drink juice.
+- **Every item (29):** a standing hold and a 6-frame walking hold for each of the 14 held items, plus the Light-M-Upper firing sheet and the throw wind-up. Paws on the real grips, the same hands in every pose (weapon checklist).
+- **Derived (1):** the Noggin Bucket on the head, placed from measured eye anchors (no generation).
+- **Total: 48 generations, about 62 with a 30% retry allowance.** This number sets the credit price.
+
+Whenever we add an item, pose or story beat, we add its slot to the manifest in the same change. That keeps every Nibble hero complete.
+
+## 3. End-to-end flow
+1. In the arcade, the member opens the Waffle Store. "Play as your Nibble" lists the Nibbles they hold, checked through NT and not trusted from the page.
+2. They pick one. NT shows the credit cost and asks them to approve. Nothing is spent without that approval.
+3. BONKD's server sends NT a **generation job**: the manifest prompts (spec block + pose line) and the references to attach (our item art; NT adds its own private character sheets for that Nibble).
+4. NT generates with the member's credits and sends the images back, tied to the player ID.
+5. BONKD's pipeline processes every image (section 5). Slots that fail QA are re-rolled inside the retry allowance.
+6. The member sees a **preview page** (walk, throw, KO, a weapon) and taps Accept. If something still looks wrong, they can re-roll that slot or get a refund.
+7. The hero bundle is published to their profile. On Play, the hero card offers Todd or their Nibble.
+
+## 4. What Nibble This must provide (ask CD)
+1. **A generation job API for games:** we send prompts and reference images, NT generates them with the member's credits and its own faithful character sheets, then returns the images to our server through a signed callback or download URLs.
+2. **Consent and cost:** the member approves the total credit cost inside NT before anything runs; it is refunded for jobs NT can't finish.
+3. **Proof of ownership:** which Nibble token ids the member holds, signed (a claim in the idToken or a signed message), so nobody can make a hero from a Nibble they don't own.
+4. **The member's display name** in the player message (already asked).
+5. **The price per generation** in credits, so the store can show an exact cost.
+
+## 5. BONKD pipeline (our side, server)
+Every step is automatic. A person never has to fix anything by hand.
+1. **Split** sheets into 6 cells on the fixed 2x3 grid.
+2. **Cut** the background, then the sticker treatment: the thick black outline topped up to INK, one white sticker edge at EDGE, all sized to how big the frame is drawn in the game (same rules as art/cut.py).
+3. **Normalize** every frame to Todd's standing height for that pose (crown to feet), with one baseline. A hero is never bigger or smaller than Todd, whatever the species.
+4. **Measure anchors:** feet, crown (lump and stars), eye line (bucket), muzzle, and barrel hole (for loaded ammo). To make the gun anchors reliable, our item references carry color-coded marker spots that the pipeline finds and then paints out.
+5. **QA gates.** A slot fails if any of these fail:
+   - 6 cells found, and the same character in each (color histogram match against hero_full);
+   - facing right;
+   - height within 4% across the frames;
+   - held item present (its color match);
+   - background fully cut and no second outline;
+   - the edge weight matches Todd's at in-game size;
+   - nothing unsafe (PG-13).
+6. **Bundle:** one atlas per pose group (webp) plus hero.json (anchors, scales, name, Nibble id, manifest version), stored in Supabase Storage under the profile.
+
+## 6. Game engine work (we can do this now, before NT is ready)
+- **One HERO object:** every place that reads c_todd_*, T2A, CROWN, BKEYE, T2MZK, T2HOLE or WALKSHEET reads the active hero bundle instead. Todd becomes bundle #1, built from today's art, which proves the format on our own hero first.
+- **Fairness:** the hitbox, speed and catch areas come from the engine, never from the art, so every hero plays exactly like Todd. Tournaments can allow heroes because they're cosmetic only, or a rule can turn them off.
+- **Story text:** lines that name Todd use the hero's name.
+- **Loading:** the base game stays one self-contained load (user rule). A member's own hero is the one exception: it's the member's personal art, so it loads by itself after the game starts, and Todd shows until it's ready.
+
+## 7. Phases
+0. **Now:** this plan, the manifest, and the HERO object refactor with Todd as bundle #1. Nothing changes for players.
+1. **The pipeline and QA,** tested on Todd's own source art (it must rebuild Todd exactly).
+2. **A dry run:** one real Nibble hero made by hand through the manifest prompts (ChatGPT/Canva, user's choice), run through the pipeline, played on the test page.
+3. **NT credits:** connect the store item to NT's job API once CD ships it.
+
+## 8. Open decisions (user)
+- Is the store item paid only with NT credits, or credits plus a waffle price?
+- Can a member make more than one Nibble hero (one per Nibble they hold)?
+- If the member sells the Nibble, does the hero stay playable?
+- Should the Nibble hero get its own story line, or keep Todd's picnic story with the name swapped?

@@ -1,0 +1,891 @@
+{
+ "version": 1,
+ "what": "Every asset a Nibble needs to replace Todd as the playable hero inside Todd's world (the 'Play as your Nibble' package). Generated from play.html's c_todd_* set, Dec 1 2026.",
+ "rules_link": "kit/NIBBLE_HERO_PLAN.md",
+ "spec_block": "Locked per hero, pasted verbatim into every prompt: species, colors, outfit, head-to-body ratio, facing right 3/4, near arm in front, thick black outline, flat colors with one darker shade, plain white background. Sheets: 6 frames, 2 rows of 3, same size and baseline in every cell.",
+ "counts": {
+  "slots": 49,
+  "generations": 48,
+  "with_30pct_retries": 62
+ },
+ "slots": [
+  {
+   "id": "hero_full",
+   "kind": "still",
+   "generations": 1,
+   "frames": 1,
+   "pose": "full body standing, 3/4 view facing right, arms relaxed at sides",
+   "used_for": "the locked reference every other prompt uses; menu stroll; ending",
+   "held_item": null,
+   "refs": [
+    "nft_art"
+   ],
+   "anchors": [
+    "feet",
+    "crown"
+   ],
+   "tier": "core"
+  },
+  {
+   "id": "hero_head",
+   "kind": "still",
+   "generations": 1,
+   "frames": 1,
+   "pose": "head sticker: head only, dazed, small lump and dizzy stars",
+   "used_for": "HUD lives icon (replaces todd_head)",
+   "held_item": null,
+   "refs": [
+    "hero_full"
+   ],
+   "anchors": [
+    "center"
+   ],
+   "tier": "core"
+  },
+  {
+   "id": "hero_avatar",
+   "kind": "still",
+   "generations": 1,
+   "frames": 1,
+   "pose": "bust portrait for the profile picture",
+   "used_for": "profile picture / leaderboard",
+   "held_item": null,
+   "refs": [
+    "nft_art"
+   ],
+   "anchors": [
+    "center"
+   ],
+   "tier": "core"
+  },
+  {
+   "id": "walk",
+   "kind": "sheet6",
+   "generations": 1,
+   "frames": 6,
+   "pose": "6-frame walk cycle, empty hands",
+   "used_for": "walking in play (c_todd_wk0-5)",
+   "held_item": null,
+   "refs": [
+    "hero_full"
+   ],
+   "anchors": [
+    "feet",
+    "crown"
+   ],
+   "tier": "core"
+  },
+  {
+   "id": "run",
+   "kind": "sheet6",
+   "generations": 1,
+   "frames": 6,
+   "pose": "6-frame run, story and chapter scenes",
+   "used_for": "opening chase, chapter scenes, cave run",
+   "held_item": null,
+   "refs": [
+    "hero_full"
+   ],
+   "anchors": [
+    "feet",
+    "crown"
+   ],
+   "tier": "core"
+  },
+  {
+   "id": "bonked",
+   "kind": "sheet6",
+   "generations": 1,
+   "frames": 6,
+   "pose": "6-frame bonked reaction: hit on the head, lump grows, dizzy",
+   "used_for": "getting hit",
+   "held_item": null,
+   "refs": [
+    "hero_full"
+   ],
+   "anchors": [
+    "feet",
+    "crown"
+   ],
+   "tier": "core"
+  },
+  {
+   "id": "ko",
+   "kind": "sheet6",
+   "generations": 1,
+   "frames": 6,
+   "pose": "6-frame knocked out: falls over, X eyes",
+   "used_for": "getting BONKD",
+   "held_item": null,
+   "refs": [
+    "hero_full"
+   ],
+   "anchors": [
+    "feet",
+    "crown"
+   ],
+   "tier": "core"
+  },
+  {
+   "id": "throw",
+   "kind": "sheet6",
+   "generations": 1,
+   "frames": 6,
+   "pose": "6-frame overhand throw",
+   "used_for": "pie, banana, mitt, magnet throws",
+   "held_item": null,
+   "refs": [
+    "hero_full"
+   ],
+   "anchors": [
+    "feet",
+    "crown"
+   ],
+   "tier": "core"
+  },
+  {
+   "id": "cheer",
+   "kind": "sheet6",
+   "generations": 1,
+   "frames": 6,
+   "pose": "6-frame celebration",
+   "used_for": "chapter scenes, level clear",
+   "held_item": null,
+   "refs": [
+    "hero_full"
+   ],
+   "anchors": [
+    "feet",
+    "crown"
+   ],
+   "tier": "core"
+  },
+  {
+   "id": "angry",
+   "kind": "sheet6",
+   "generations": 1,
+   "frames": 6,
+   "pose": "6-frame angry fist shake",
+   "used_for": "opening story 'Hey! Come back here!'",
+   "held_item": null,
+   "refs": [
+    "hero_full"
+   ],
+   "anchors": [
+    "feet",
+    "crown"
+   ],
+   "tier": "core"
+  },
+  {
+   "id": "shock",
+   "kind": "sheet6",
+   "generations": 1,
+   "frames": 6,
+   "pose": "6-frame trembling oh-no",
+   "used_for": "opening story while the waffles are beamed up",
+   "held_item": null,
+   "refs": [
+    "hero_full"
+   ],
+   "anchors": [
+    "feet",
+    "crown"
+   ],
+   "tier": "core"
+  },
+  {
+   "id": "sit_eat",
+   "kind": "sheet6",
+   "generations": 1,
+   "frames": 6,
+   "pose": "6-frame sitting on a picnic blanket eating a square waffle",
+   "used_for": "opening story, ending",
+   "held_item": null,
+   "refs": [
+    "hero_full"
+   ],
+   "anchors": [
+    "feet",
+    "crown"
+   ],
+   "tier": "core"
+  },
+  {
+   "id": "sit_huh",
+   "kind": "sheet6",
+   "generations": 1,
+   "frames": 6,
+   "pose": "6-frame sitting, startled 'Huh?' holding a square waffle",
+   "used_for": "opening story",
+   "held_item": null,
+   "refs": [
+    "hero_full"
+   ],
+   "anchors": [
+    "feet",
+    "crown"
+   ],
+   "tier": "core"
+  },
+  {
+   "id": "eat_beans",
+   "kind": "sheet6",
+   "generations": 1,
+   "frames": 6,
+   "pose": "6-frame Popeye squeeze of a bean can into the mouth",
+   "used_for": "Mega Beans",
+   "held_item": null,
+   "refs": [
+    "hero_full"
+   ],
+   "anchors": [
+    "feet",
+    "crown"
+   ],
+   "tier": "core"
+  },
+  {
+   "id": "smash",
+   "kind": "sheet6",
+   "generations": 1,
+   "frames": 6,
+   "pose": "6-frame giant leap and ground smash",
+   "used_for": "Mega Beans super",
+   "held_item": null,
+   "refs": [
+    "hero_full"
+   ],
+   "anchors": [
+    "feet",
+    "crown"
+   ],
+   "tier": "core"
+  },
+  {
+   "id": "eat_gum",
+   "kind": "sheet6",
+   "generations": 1,
+   "frames": 6,
+   "pose": "6-frame chewing a giant gumball",
+   "used_for": "Gargantu-Gum",
+   "held_item": null,
+   "refs": [
+    "hero_full"
+   ],
+   "anchors": [
+    "feet",
+    "crown"
+   ],
+   "tier": "core"
+  },
+  {
+   "id": "blow",
+   "kind": "sheet6",
+   "generations": 1,
+   "frames": 6,
+   "pose": "6-frame blowing a big bubble",
+   "used_for": "Gargantu-Gum shots",
+   "held_item": null,
+   "refs": [
+    "hero_full"
+   ],
+   "anchors": [
+    "feet",
+    "crown"
+   ],
+   "tier": "core"
+  },
+  {
+   "id": "eat_oat",
+   "kind": "sheet6",
+   "generations": 1,
+   "frames": 6,
+   "pose": "6-frame drinking a juice box",
+   "used_for": "Apple Juice",
+   "held_item": null,
+   "refs": [
+    "hero_full"
+   ],
+   "anchors": [
+    "feet",
+    "crown"
+   ],
+   "tier": "core"
+  },
+  {
+   "id": "h_pie",
+   "kind": "still",
+   "generations": 1,
+   "frames": 1,
+   "pose": "standing holding the Pie of Justice; paws on its real grips",
+   "used_for": "standing with the item",
+   "held_item": "pie",
+   "refs": [
+    "hero_full",
+    "item:pie"
+   ],
+   "anchors": [
+    "feet",
+    "crown"
+   ],
+   "tier": "core"
+  },
+  {
+   "id": "w_pie",
+   "kind": "sheet6",
+   "generations": 1,
+   "frames": 6,
+   "pose": "6-frame walk cycle holding the Pie of Justice; same grips every frame",
+   "used_for": "walking with the item",
+   "held_item": "pie",
+   "refs": [
+    "hero_full",
+    "item:pie"
+   ],
+   "anchors": [
+    "feet",
+    "crown"
+   ],
+   "tier": "core"
+  },
+  {
+   "id": "h_banana",
+   "kind": "still",
+   "generations": 1,
+   "frames": 1,
+   "pose": "standing holding the Nana-rang; paws on its real grips",
+   "used_for": "standing with the item",
+   "held_item": "banana",
+   "refs": [
+    "hero_full",
+    "item:banana"
+   ],
+   "anchors": [
+    "feet",
+    "crown"
+   ],
+   "tier": "core"
+  },
+  {
+   "id": "w_banana",
+   "kind": "sheet6",
+   "generations": 1,
+   "frames": 6,
+   "pose": "6-frame walk cycle holding the Nana-rang; same grips every frame",
+   "used_for": "walking with the item",
+   "held_item": "banana",
+   "refs": [
+    "hero_full",
+    "item:banana"
+   ],
+   "anchors": [
+    "feet",
+    "crown"
+   ],
+   "tier": "core"
+  },
+  {
+   "id": "h_jello",
+   "kind": "still",
+   "generations": 1,
+   "frames": 1,
+   "pose": "standing holding the Peach Wobbler; paws on its real grips",
+   "used_for": "standing with the item",
+   "held_item": "jello",
+   "refs": [
+    "hero_full",
+    "item:jello"
+   ],
+   "anchors": [
+    "feet",
+    "crown"
+   ],
+   "tier": "core"
+  },
+  {
+   "id": "w_jello",
+   "kind": "sheet6",
+   "generations": 1,
+   "frames": 6,
+   "pose": "6-frame walk cycle holding the Peach Wobbler; same grips every frame",
+   "used_for": "walking with the item",
+   "held_item": "jello",
+   "refs": [
+    "hero_full",
+    "item:jello"
+   ],
+   "anchors": [
+    "feet",
+    "crown"
+   ],
+   "tier": "core"
+  },
+  {
+   "id": "h_bun",
+   "kind": "still",
+   "generations": 1,
+   "frames": 1,
+   "pose": "standing holding the Honey Bun Grenades; paws on its real grips",
+   "used_for": "standing with the item",
+   "held_item": "bun",
+   "refs": [
+    "hero_full",
+    "item:bun"
+   ],
+   "anchors": [
+    "feet",
+    "crown"
+   ],
+   "tier": "core"
+  },
+  {
+   "id": "w_bun",
+   "kind": "sheet6",
+   "generations": 1,
+   "frames": 6,
+   "pose": "6-frame walk cycle holding the Honey Bun Grenades; same grips every frame",
+   "used_for": "walking with the item",
+   "held_item": "bun",
+   "refs": [
+    "hero_full",
+    "item:bun"
+   ],
+   "anchors": [
+    "feet",
+    "crown"
+   ],
+   "tier": "core"
+  },
+  {
+   "id": "h_zooka",
+   "kind": "still",
+   "generations": 1,
+   "frames": 1,
+   "pose": "standing holding the Barn-zooka (2 hands, on the shoulder); paws on its real grips",
+   "used_for": "standing with the item",
+   "held_item": "zooka",
+   "refs": [
+    "hero_full",
+    "item:zooka"
+   ],
+   "anchors": [
+    "feet",
+    "crown",
+    "barrel_hole",
+    "muzzle"
+   ],
+   "tier": "core"
+  },
+  {
+   "id": "w_zooka",
+   "kind": "sheet6",
+   "generations": 1,
+   "frames": 6,
+   "pose": "6-frame walk cycle holding the Barn-zooka (2 hands, on the shoulder); same grips every frame",
+   "used_for": "walking with the item",
+   "held_item": "zooka",
+   "refs": [
+    "hero_full",
+    "item:zooka"
+   ],
+   "anchors": [
+    "feet",
+    "crown",
+    "barrel_hole",
+    "muzzle"
+   ],
+   "tier": "core"
+  },
+  {
+   "id": "h_bucket",
+   "kind": "still",
+   "generations": 1,
+   "frames": 1,
+   "pose": "standing holding the Noggin Bucket (worn); paws on its real grips",
+   "used_for": "standing with the item",
+   "held_item": "bucket",
+   "refs": [
+    "hero_full",
+    "item:bucket"
+   ],
+   "anchors": [
+    "feet",
+    "crown",
+    "bucket_eye"
+   ],
+   "tier": "core"
+  },
+  {
+   "id": "w_bucket",
+   "kind": "sheet6",
+   "generations": 1,
+   "frames": 6,
+   "pose": "6-frame walk cycle holding the Noggin Bucket (worn); same grips every frame",
+   "used_for": "walking with the item",
+   "held_item": "bucket",
+   "refs": [
+    "hero_full",
+    "item:bucket"
+   ],
+   "anchors": [
+    "feet",
+    "crown",
+    "bucket_eye"
+   ],
+   "tier": "core"
+  },
+  {
+   "id": "h_mitt",
+   "kind": "still",
+   "generations": 1,
+   "frames": 1,
+   "pose": "standing holding the Yoink Mitt; paws on its real grips",
+   "used_for": "standing with the item",
+   "held_item": "mitt",
+   "refs": [
+    "hero_full",
+    "item:mitt"
+   ],
+   "anchors": [
+    "feet",
+    "crown"
+   ],
+   "tier": "core"
+  },
+  {
+   "id": "w_mitt",
+   "kind": "sheet6",
+   "generations": 1,
+   "frames": 6,
+   "pose": "6-frame walk cycle holding the Yoink Mitt; same grips every frame",
+   "used_for": "walking with the item",
+   "held_item": "mitt",
+   "refs": [
+    "hero_full",
+    "item:mitt"
+   ],
+   "anchors": [
+    "feet",
+    "crown"
+   ],
+   "tier": "core"
+  },
+  {
+   "id": "h_magnet",
+   "kind": "still",
+   "generations": 1,
+   "frames": 1,
+   "pose": "standing holding the Junk Magnet; paws on its real grips",
+   "used_for": "standing with the item",
+   "held_item": "magnet",
+   "refs": [
+    "hero_full",
+    "item:magnet"
+   ],
+   "anchors": [
+    "feet",
+    "crown"
+   ],
+   "tier": "core"
+  },
+  {
+   "id": "w_magnet",
+   "kind": "sheet6",
+   "generations": 1,
+   "frames": 6,
+   "pose": "6-frame walk cycle holding the Junk Magnet; same grips every frame",
+   "used_for": "walking with the item",
+   "held_item": "magnet",
+   "refs": [
+    "hero_full",
+    "item:magnet"
+   ],
+   "anchors": [
+    "feet",
+    "crown"
+   ],
+   "tier": "core"
+  },
+  {
+   "id": "h_paddle",
+   "kind": "still",
+   "generations": 1,
+   "frames": 1,
+   "pose": "standing holding the Ping Pong Paddle; paws on its real grips",
+   "used_for": "standing with the item",
+   "held_item": "paddle",
+   "refs": [
+    "hero_full",
+    "item:paddle"
+   ],
+   "anchors": [
+    "feet",
+    "crown"
+   ],
+   "tier": "core"
+  },
+  {
+   "id": "w_paddle",
+   "kind": "sheet6",
+   "generations": 1,
+   "frames": 6,
+   "pose": "6-frame walk cycle holding the Ping Pong Paddle; same grips every frame",
+   "used_for": "walking with the item",
+   "held_item": "paddle",
+   "refs": [
+    "hero_full",
+    "item:paddle"
+   ],
+   "anchors": [
+    "feet",
+    "crown"
+   ],
+   "tier": "core"
+  },
+  {
+   "id": "h_ivy",
+   "kind": "still",
+   "generations": 1,
+   "frames": 1,
+   "pose": "standing holding the Poison Ivy Blanket Launcher (2 hands); paws on its real grips",
+   "used_for": "standing with the item",
+   "held_item": "ivy",
+   "refs": [
+    "hero_full",
+    "item:ivy"
+   ],
+   "anchors": [
+    "feet",
+    "crown",
+    "barrel_hole",
+    "muzzle"
+   ],
+   "tier": "core"
+  },
+  {
+   "id": "w_ivy",
+   "kind": "sheet6",
+   "generations": 1,
+   "frames": 6,
+   "pose": "6-frame walk cycle holding the Poison Ivy Blanket Launcher (2 hands); same grips every frame",
+   "used_for": "walking with the item",
+   "held_item": "ivy",
+   "refs": [
+    "hero_full",
+    "item:ivy"
+   ],
+   "anchors": [
+    "feet",
+    "crown",
+    "barrel_hole",
+    "muzzle"
+   ],
+   "tier": "core"
+  },
+  {
+   "id": "h_porcu",
+   "kind": "still",
+   "generations": 1,
+   "frames": 1,
+   "pose": "standing holding the Porcu-Popper (1 hand); paws on its real grips",
+   "used_for": "standing with the item",
+   "held_item": "porcu",
+   "refs": [
+    "hero_full",
+    "item:porcu"
+   ],
+   "anchors": [
+    "feet",
+    "crown",
+    "barrel_hole",
+    "muzzle"
+   ],
+   "tier": "core"
+  },
+  {
+   "id": "w_porcu",
+   "kind": "sheet6",
+   "generations": 1,
+   "frames": 6,
+   "pose": "6-frame walk cycle holding the Porcu-Popper (1 hand); same grips every frame",
+   "used_for": "walking with the item",
+   "held_item": "porcu",
+   "refs": [
+    "hero_full",
+    "item:porcu"
+   ],
+   "anchors": [
+    "feet",
+    "crown",
+    "barrel_hole",
+    "muzzle"
+   ],
+   "tier": "core"
+  },
+  {
+   "id": "h_beans",
+   "kind": "still",
+   "generations": 1,
+   "frames": 1,
+   "pose": "standing holding the Mega Beans can; paws on its real grips",
+   "used_for": "standing with the item",
+   "held_item": "beans",
+   "refs": [
+    "hero_full",
+    "item:beans"
+   ],
+   "anchors": [
+    "feet",
+    "crown"
+   ],
+   "tier": "core"
+  },
+  {
+   "id": "w_beans",
+   "kind": "sheet6",
+   "generations": 1,
+   "frames": 6,
+   "pose": "6-frame walk cycle holding the Mega Beans can; same grips every frame",
+   "used_for": "walking with the item",
+   "held_item": "beans",
+   "refs": [
+    "hero_full",
+    "item:beans"
+   ],
+   "anchors": [
+    "feet",
+    "crown"
+   ],
+   "tier": "core"
+  },
+  {
+   "id": "h_shoe",
+   "kind": "still",
+   "generations": 1,
+   "frames": 1,
+   "pose": "standing holding the Shoe Horn (2 hands); paws on its real grips",
+   "used_for": "standing with the item",
+   "held_item": "shoe",
+   "refs": [
+    "hero_full",
+    "item:shoe"
+   ],
+   "anchors": [
+    "feet",
+    "crown",
+    "muzzle"
+   ],
+   "tier": "core"
+  },
+  {
+   "id": "w_shoe",
+   "kind": "sheet6",
+   "generations": 1,
+   "frames": 6,
+   "pose": "6-frame walk cycle holding the Shoe Horn (2 hands); same grips every frame",
+   "used_for": "walking with the item",
+   "held_item": "shoe",
+   "refs": [
+    "hero_full",
+    "item:shoe"
+   ],
+   "anchors": [
+    "feet",
+    "crown",
+    "muzzle"
+   ],
+   "tier": "core"
+  },
+  {
+   "id": "h_lmu",
+   "kind": "still",
+   "generations": 1,
+   "frames": 1,
+   "pose": "standing holding the Light-M-Upper (2 hands, backpack); paws on its real grips",
+   "used_for": "standing with the item",
+   "held_item": "lmu",
+   "refs": [
+    "hero_full",
+    "item:lmu"
+   ],
+   "anchors": [
+    "feet",
+    "crown",
+    "muzzle"
+   ],
+   "tier": "core"
+  },
+  {
+   "id": "w_lmu",
+   "kind": "sheet6",
+   "generations": 1,
+   "frames": 6,
+   "pose": "6-frame walk cycle holding the Light-M-Upper (2 hands, backpack); same grips every frame",
+   "used_for": "walking with the item",
+   "held_item": "lmu",
+   "refs": [
+    "hero_full",
+    "item:lmu"
+   ],
+   "anchors": [
+    "feet",
+    "crown",
+    "muzzle"
+   ],
+   "tier": "core"
+  },
+  {
+   "id": "f_lmu",
+   "kind": "sheet6",
+   "generations": 1,
+   "frames": 6,
+   "pose": "6-frame Light-M-Upper firing: braced, barrels spinning, yelling",
+   "used_for": "LIGHT-M-UP super, big hero shot",
+   "held_item": "lmu",
+   "refs": [
+    "hero_full",
+    "item:lmu"
+   ],
+   "anchors": [
+    "feet",
+    "crown",
+    "muzzle"
+   ],
+   "tier": "core"
+  },
+  {
+   "id": "h_throw",
+   "kind": "still",
+   "generations": 1,
+   "frames": 1,
+   "pose": "standing wind-up pose with the throwing arm back",
+   "used_for": "throw still / fallbacks",
+   "held_item": null,
+   "refs": [
+    "hero_full"
+   ],
+   "anchors": [
+    "feet",
+    "crown"
+   ],
+   "tier": "core"
+  },
+  {
+   "id": "h_bucket_hat",
+   "kind": "derived",
+   "generations": 0,
+   "frames": 1,
+   "pose": "the bucket item placed on the head (no generation: bucket_eye anchors per frame)",
+   "used_for": "Noggin Bucket worn with any pose",
+   "held_item": null,
+   "refs": [
+    "hero_full"
+   ],
+   "anchors": [
+    "bucket_eye"
+   ],
+   "tier": "derived"
+  }
+ ]
+}

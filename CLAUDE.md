@@ -14,6 +14,9 @@
 - The session event's k is 'arcade' when the game runs inside the Nibble This machine (else 'app' or 'web').
 - Identity: the website and the Nibble This arcade keep separate browser storage, so a player who plays in both gets two anonymous accounts (two names, two waffle totals). The link code flow (Profile > Link another device / Use a link code) joins them.
 
+## Play as your Nibble (user, Dec 1; plan only)
+- kit/NIBBLE_HERO_PLAN.md + kit/hero_manifest.json (machine-readable checklist: 49 slots, 48 generations). Members buy it in the Waffle Store with their own Nibble This AI credits; NT generates, our pipeline cuts/normalizes/anchors/QAs and publishes a hero bundle. RULE: any new pose, item or story beat that Todd gets must add its slot to kit/hero_manifest.json in the same change.
+
 ## ON HOLD: economy reset (user, Nov 30)
 - plans/economy_reset.md holds the approved new waffle payouts and store prices. Do NOT apply until the user says "let's make the leaderboard changes" (the move to CD's Nibble This leaderboard). Players keep supers they own.
 
