@@ -26,6 +26,15 @@
 - The machine already sends BONKD the member's Nibble count (bonkd:wallet, CD's host code). A display name could come the same way; using it as a login needs a signed player ID (asked CD Nov 30). CD is building a Nibble This leaderboard.
 - BONKD's own wallet (user, Nov 30): 0x6e62941A0514fc95660b6b6A20137C517F9117Fb. Real-money sales inside the machine need the Nibble This team's OK.
 
+## v73 (PREVIEW): Play card, play modes, saved runs (user, Nov 30)
+- Play opens #playCard: Continue (only with a saved run: "Level N · Name · Mode"), New Game (asks "Start over?" if a run is saved), Tournament (gray, Coming soon). New Game opens #modeCard "How do you like your WAFFLES?" with the line "Pick your difficulty. The harder it is, the more waffles you earn. You can pick again every new game."
+- MODES (user's names, set 1): Lightly Toasted (Grumble hp .75, throws 1.25x slower, lightning 1.3x rarer, Booster .75x wait, junk gravity .88, waffles x.5), Golden Brown (today's game, x1), Burnt to a Crisp (hp 1.5, throws .8, lightning .75, Booster 1.3x wait, gravity 1.08, x1.5), secret Charcoal (hp 2, .65, .6, 1.5, 1.15, x2) shown only after beating GRUMBLEMAX on Burnt or Charcoal (bonkd-charcoal / waffle_board.burnt_cleared_at via mark_cleared(p_mode)). MD()/modeKey() in the source; tester runs are always Golden Brown. The mode is locked for the run; Continue keeps it (user liked this: no switching to hard right before the boss).
+- Waffle multipliers are applied on the SERVER (bonkd_mult): bank_waffles, submit_run, bank_replay take p_mode (default golden, so old clients work). The client shows runWaffles with the same multiplier (fractional, rounded on screen).
+- BONKLESS / ULTRA BONKLESS only on Golden Brown or harder (record_level p_mode; a Lightly Toasted clear records the level with at least 1 bonk).
+- Saved runs: saveRunState() at every level start (nextLevel0) and the boss (startBoss) into localStorage bonkd-save and server run_saves (save_run / my_run / clear_run, 12 hours). Cleared by New Game, a lost run (showOver) and a win. Never in tester runs or replays. resumeInto() starts the saved level with its hits, juice rings, chapters, waffles, counts and run time; everything before it counts as banked.
+- The v72 automatic hard mode is gone (players pick Burnt instead). SQL: migrations/2026-11-30_modes_saved_runs.sql (applied).
+- Keys and the arcade pad work on both cards (arrows move, Space/Enter press, Escape back).
+
 ## v72 (live): difficulty (user, Nov 30: obts beats it easily on his phone)
 - One top speed for every input: in play, Todd's move is capped at KEYSPD (720*S/s) and the drag target can lead him by at most 90*S, so a thumb flick no longer teleports him (phone bonks per clear were 3-7x lower than on computer). Not capped during supers, menu, story or chapters.
 - Hard mode (hardMode()) once a player has beaten GRUMBLEMAX (isCleared): Grumble x1.5 health (boss 270), throws 20% sooner, lightning 25% more often, Booster drops less often (x1.6 wait when unarmed, x1.3 between drops). Tester runs stay normal (isCleared is false for them).
