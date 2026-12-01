@@ -17,5 +17,5 @@ Our first real player (not a tester) earns about 1,000 waffles a minute once he 
 
 ## Rules for the switch
 - Players keep every super they already bought. Only prices for future buys change.
-- Leaderboard/waffle totals reset with the move to CD's leaderboard (user's call). Decide at the time what happens to banked wallet balances and say it in the announcement.
+- Leaderboard/waffle totals reset with the move to CD's leaderboard (user's call). Wallet balances reset to 0 at go-live (user, Dec 1); supers they own stay. No daily earning cap (user, Dec 1).
 - Update the store card texts, the HQ page price names and CLAUDE.md's prices together.

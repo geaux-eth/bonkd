@@ -913,22 +913,24 @@ try{if(window.parent!==window)window.parent.postMessage({type:'bonkd:ready'},'*'
    each level reached goes on the player's shelf, clearing a setting earns its badge, and the first time Todd gets a weapon
    it becomes an object in the player's Forge. Ids must match the list declared on the game's arcade row (edit_game items).
    Only counts in the machine; one event a second at most (queued); never in test runs. */
-const NT_ORIGIN='https://www.nibblethis.wtf',NTQ=[];let ntT=0,ntScored=true;
+const NT_ORIGIN='https://www.nibblethis.wtf',NTQ=[];
+/* testers only: ?machine=test lets the fake machine (tools/machine.html, same site) stand in for Nibble This */
+const NT_FAKE=/[?&]machine=test\b/.test(location.search),ntFake=()=>{try{return NT_FAKE&&TESTER&&window.parent!==window}catch(e){return false}},ntTo=()=>ntFake()?location.origin:NT_ORIGIN,ntFrom=o=>o===NT_ORIGIN||(ntFake()&&o===location.origin);let ntT=0,ntScored=true;
 const NT_ITEMS=new Set(['pie','banana','bun','zooka','mitt','magnet','paddle','jello','bucket','shoe','gum','lmu','ivy','porcu','beans']);
 const NT_AREA={5:'maple-meadow',10:'conifer-corner',15:'biscuit-bluff',20:'echo-canyon',25:'dusty-dunes',30:'hayride-hill',31:'grumbles-doorstep'};
 const ntGot=new Set();
 function ntSend(ev,id){if(ev.type==='item'||ev.type==='badge'){if(ntGot.has(ev.id))return;ntGot.add(ev.id)}try{if(TEST||(typeof JUMP!=='undefined'&&JUMP))return}catch(e){}if(window.parent===window)return;NTQ.push({ev,id});if(NTQ.length>40)NTQ.shift();ntPump()}
-function ntPump(){if(ntT||!NTQ.length)return;const q=NTQ.shift();try{window.parent.postMessage({type:'nibbles-event',ev:q.ev,id:q.id||null},NT_ORIGIN)}catch(e){}ntT=setTimeout(()=>{ntT=0;ntPump()},1150)}
+function ntPump(){if(ntT||!NTQ.length)return;const q=NTQ.shift();try{window.parent.postMessage({type:'nibbles-event',ev:q.ev,id:q.id||null},ntTo())}catch(e){}ntT=setTimeout(()=>{ntT=0;ntPump()},1150)}
 const ntTitle=s=>String(s).toLowerCase().replace(/(^|[\s'-])([a-z])/g,(m,a,b)=>a+b.toUpperCase()).replace(/'S\b/g,"'s");
 function ntLevel(){ntSend({type:'level',level:(bossMode?'Boss: GRUMBLEMAX':level+' '+ntTitle(sceneName())).slice(0,32)})}
 function ntScore(){if(ntScored)return;ntScored=true;ntSend({type:'score',score:Math.max(0,Math.round(runWaffles||0))},'run')}
-addEventListener('message',e=>{if(e.origin!==NT_ORIGIN||!e.data)return;const d=e.data;
+addEventListener('message',e=>{if(!ntFrom(e.origin)||!e.data)return;const d=e.data;
   /* the machine's on-screen stick and buttons (phones) press our keys */
   if(d.type==='nibbles-pad'){const ev=new KeyboardEvent(d.down?'keydown':'keyup',{key:d.key,code:d.code,bubbles:true,cancelable:true});
     Object.defineProperty(ev,'keyCode',{get:()=>d.keyCode});Object.defineProperty(ev,'which',{get:()=>d.keyCode});
     (document.activeElement&&document.activeElement!==document.body?document.activeElement:document).dispatchEvent(ev)}
   if(d.type==='nibbles-player'&&d.idToken){ntTok={player:String(d.player||''),idToken:String(d.idToken)};ntLink()}});
-try{if(window.parent!==window){window.parent.postMessage({type:'nibbles-pad-ready'},'*');window.parent.postMessage({type:'nibbles-player?'},NT_ORIGIN)}}catch(e){}
+try{if(window.parent!==window){window.parent.postMessage({type:'nibbles-pad-ready'},'*');window.parent.postMessage({type:'nibbles-player?'},ntTo())}}catch(e){}
 /* v74 Nibble This player IDs: inside the machine a signed-in member gets a signed idToken (ES256). The edge function nt-link checks it
    with Nibble This's public key and joins this device to that member's one BONKD profile (nt_attach), so every phone and computer
    they play the arcade on is the same player, with no codes and no email. */

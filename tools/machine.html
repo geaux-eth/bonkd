@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Fake Machine</title>
+<style>
+:root{--bg:#f4f1ea;--panel:#fffdf8;--ink:#23201b;--quiet:#6f6758;--line:#d8d0bf;--ok:#2f7d3b;--bad:#b3362c;--warn:#a86a00;--acc:#1f5fa8;--code:#f0ebe0}
+@media (prefers-color-scheme:dark){:root{--bg:#1b1a17;--panel:#24221e;--ink:#eee8dc;--quiet:#a89f8e;--line:#3a362f;--ok:#6cc47a;--bad:#ef7b6f;--warn:#e0a640;--acc:#7fb2ef;--code:#2c2924;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+header{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--panel)}
+header h1{font-size:16px;margin:0 8px 0 0}
+header input[type=text]{flex:1;min-width:240px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:12px ui-monospace,Menlo,monospace}
+button{padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);font:inherit;cursor:pointer}
+button:hover{border-color:var(--acc)}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:12px;padding:12px 16px;height:calc(100vh - 58px)}
+@media (max-width:900px){main{grid-template-columns:1fr;height:auto}#stage{height:56vw}}
+#stage{background:#000;border-radius:8px;overflow:hidden;min-height:300px}
+#stage iframe{width:100%;height:100%;border:0;display:block}
+#side{display:flex;flex-direction:column;gap:10px;min-width:0;overflow:auto}
+section{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+section h2{font-size:13px;margin:0 0 8px;text-transform:uppercase;letter-spacing:.06em;color:var(--quiet)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:4px 0}
+label{display:inline-flex;gap:4px;align-items:center;font-size:13px}
+select,input[type=number]{padding:3px 6px;border:1px solid var(--line);border-radius:5px;background:var(--bg);color:var(--ink);font:inherit}
+input[type=number]{width:80px}
+#log{font:12px/1.4 ui-monospace,Menlo,monospace;max-height:340px;overflow:auto;background:var(--code);border-radius:6px;padding:6px}
+#log div{padding:3px 4px;border-bottom:1px solid var(--line);white-space:pre-wrap;word-break:break-word}
+#log .in b{color:var(--acc)} #log .out b{color:var(--quiet)}
+#log .bad{color:var(--bad)} #log .warn{color:var(--warn)} #log .ok{color:var(--ok)}
+.state{font:12px ui-monospace,Menlo,monospace;white-space:pre-wrap;background:var(--code);border-radius:6px;padding:6px;margin:0;max-height:220px;overflow:auto}
+.note{color:var(--quiet);font-size:12px;margin:4px 0 0}
+table{border-collapse:collapse;width:100%;font-size:12px}
+td,th{border-bottom:1px solid var(--line);padding:3px 4px;text-align:left;vertical-align:top}
+th{color:var(--quiet);font-weight:600}
+code{font:12px ui-monospace,Menlo,monospace}
+.tag{font-size:11px;padding:1px 5px;border-radius:4px;border:1px solid var(--line);color:var(--quiet)}
+.tag.ex{border-color:var(--ok);color:var(--ok)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Fake Machine</h1>
+  <input type="text" id="url" spellcheck="false" aria-label="Game address">
+  <button class="pri" id="load">Load game</button>
+  <button id="clear">Clear log</button>
+</header>
+<main>
+  <div id="stage"><iframe id="game" allow="autoplay; fullscreen; vibrate"></iframe></div>
+  <div id="side">
+    <section>
+      <h2>Machine → game</h2>
+      <div class="row" id="caps"></div>
+      <div class="row"><button data-send="caps">Send caps</button>
+        <button data-send="player">Player</button><button data-send="inventory">Inventory</button></div>
+      <div class="row">
+        <label>Start <select id="startMode"><option>new</option><option>continue</option></select></label>
+        <label>Difficulty <select id="diff"><option>toasted</option><option selected>golden</option><option>burnt</option><option>charcoal</option></select></label>
+        <label>Level <input type="number" id="startLv" min="1" max="31" placeholder="any"></label>
+        <button data-send="start">Start</button></div>
+      <div class="row"><button data-send="pause">Pause</button><button data-send="resume">Resume</button>
+        <label>Music <input type="number" id="music" min="0" max="1" step=".1" value=".8"></label>
+        <label>Sound <input type="number" id="sound" min="0" max="1" step=".1" value="1"></label>
+        <label><input type="checkbox" id="mute"> Mute</label>
+        <label><input type="checkbox" id="vib" checked> Vibrate</label>
+        <label>Fire <select id="fire"><option value="space">Space</option><option value="click">Left click</option></select></label>
+        <button data-send="settings">Settings</button></div>
+      <div class="row"><button data-send="purse">Purse</button><button data-send="counters">Counters</button>
+        <button data-pad="ArrowLeft">◀ pad</button><button data-pad="ArrowRight">pad ▶</button><button data-pad=" ">A (Space)</button></div>
+      <p class="note">The machine answers the game on its own: saves, earnings, counters and store use follow the rules below.</p>
+    </section>
+    <section>
+      <h2>Messages</h2>
+      <div id="log" aria-live="polite"></div>
+    </section>
+    <section>
+      <h2>What the machine holds for this player</h2>
+      <pre class="state" id="state"></pre>
+      <div class="row"><button id="newDay">Next day (refill)</button><button id="wipe">Wipe player</button></div>
+    </section>
+    <section>
+      <h2>BONKD declares (draft for CD)</h2>
+      <pre class="state" id="decl"></pre>
+    </section>
+    <section>
+      <h2>Every message</h2>
+      <table id="spec"><thead><tr><th>Message</th><th>From</th><th>Carries</th><th></th></tr></thead><tbody></tbody></table>
+    </section>
+  </div>
+</main>
+<script>
+/* ===== The message list. Names and shapes follow CD's Dec 1 plan; "exists" = live on Nibble This today. ===== */
+const SPEC={
+  'nibbles-pad-ready':{from:'game',ex:1,carries:'"I\'m loaded" (also <game>:ready or nibbles-hello)',req:[]},
+  'nibbles-hello':{from:'game',ex:1,carries:'"I\'m loaded"',req:[]},
+  'bonkd:ready':{from:'game',ex:1,carries:'BONKD\'s own "I\'m loaded" (the <game>:ready form)',req:[]},
+  'nibbles-player?':{from:'game',ex:1,carries:'asks who is playing',req:[]},
+  'nibbles-player':{from:'machine',ex:1,carries:'player, name, idToken, token',req:['player']},
+  'nibbles-inventory?':{from:'game',ex:1,carries:'asks what the player has earned here',req:[]},
+  'nibbles-inventory':{from:'machine',ex:1,carries:'items, badges, levels, best',req:['items','badges']},
+  'nibbles-event':{from:'game',ex:1,carries:'ev: score | level | badge | item; proposed: time {board, ms} for the speed boards',req:['ev']},
+  'nibbles-pad':{from:'machine',ex:1,carries:'key, code, keyCode, down',req:['key','down']},
+  'nibbles-caps':{from:'machine',carries:'which machine features are on for this game',req:['caps']},
+  'nibbles-start':{from:'machine',carries:'mode new|continue, options (difficulty), level (replay), season',req:['mode']},
+  'nibbles-pause':{from:'machine',carries:'freeze',req:[]},
+  'nibbles-resume':{from:'machine',carries:'carry on',req:[]},
+  'nibbles-settings':{from:'machine',carries:'music, sound, mute, vibrate, options (the game\'s own, e.g. fire)',req:['music','sound','mute']},
+  'nibbles-haptic':{from:'game',carries:'pattern (ms on/off), Android only',req:['pattern']},
+  'nibbles-save':{from:'game',carries:'data (8 KB max, one write per 10 s)',req:['data']},
+  'nibbles-save?':{from:'game',carries:'asks for the saved data',req:[]},
+  'nibbles-save-data':{from:'machine',carries:'data (or null), at (proposed name for the answer)',req:['data']},
+  'nibbles-save-ok':{from:'machine',carries:'bytes, at; or error too-big | too-soon (proposed)',req:[]},
+  'nibbles-earn':{from:'game',carries:'amount, level (at a level clear)',req:['amount']},
+  'nibbles-purse':{from:'machine',carries:'coin, balance, owned, capped',req:['balance','owned']},
+  'nibbles-use':{from:'game',carries:'id of a used-up item',req:['id']},
+  'nibbles-counter:use':{from:'game',carries:'id of the counter (lives)',req:['id']},
+  'nibbles-counters':{from:'machine',carries:'counters {id: {left, refillAt}}, ok',req:['counters']},
+  'nibbles-menu':{from:'game',carries:'"take me back to the machine\'s screen" (BONKD proposal: Menu on the level-clear card)',req:[]}
+};
+
+/* ===== BONKD's declarations (draft answers to CD's asks 2-4). Prices are the approved post-reset ones. ===== */
+const DECL={
+  coin:{id:'waffles',name:'Waffles',picture:'nt/waffle.png (to make: the w_plain sticker)',perLevelMax:25000,perDayMax:null,dayCap:'none (GEAUX: waffles are earned fairly; guard with a minimum time per level instead)',minSecondsPerLevel:20},
+  boards:[
+    {id:'best-run',name:'Best run',by:'waffles in one run, highest first'},
+    {id:'fastest-level',name:'Fastest level',by:'ms to clear each level, lowest first (one board per level)'},
+    {id:'fastest-area',name:'Fastest area',by:'ms to clear each 5-level area in one run, lowest first'},
+    {id:'fastest-game',name:'Fastest game',by:'ms from level 1 to beating GRUMBLEMAX, lowest first'}
+  ],
+  items:[
+    {id:'ivy',name:'Poison Ivy Blanket Launcher',price:5000,kind:'kept',max:1},
+    {id:'porcu',name:'Porcu-Popper',price:15000,kind:'kept',max:1},
+    {id:'beam',name:'Booster Beam',price:40000,kind:'kept',max:1},
+    {id:'beans',name:'Mega Beans',price:100000,kind:'kept',max:1}
+  ],
+  counters:[
+    {id:'lives',name:'Lives',dailyRefill:3,perNibble:1,nibbleBonusMax:25,ceiling:'daily + Nibble bonus + bought',buy:{price:2500,perDay:10}}
+  ],
+  options:[
+    {id:'fire',name:'Fire with',choices:['space','click'],default:'space',where:'computers only'}
+  ]
+};
+document.getElementById('decl').textContent=JSON.stringify(DECL,null,2);
+
+/* ===== The player's state on the machine ===== */
+const DAY=()=>new Date().toISOString().slice(0,10);
+let P;
+function fresh(){return{day:DAY(),save:null,saveAt:0,balance:0,earnedToday:0,owned:{},lives:{left:3+2,bought:0},nibbles:2}}
+function load(){try{P=JSON.parse(localStorage.getItem('fm-player'))||fresh()}catch(e){P=fresh()}refill()}
+function keep(){try{localStorage.setItem('fm-player',JSON.stringify(P))}catch(e){}showState()}
+function refill(force){if(force||P.day!==DAY()){P.day=DAY();P.earnedToday=0;P.lives.left=3+Math.min(25,P.nibbles)+P.lives.bought;}keep()}
+function showState(){document.getElementById('state').textContent=JSON.stringify({...P,save:P.save?'('+JSON.stringify(P.save).length+' bytes)':null},null,2)}
+
+/* ===== Wiring ===== */
+const frame=document.getElementById('game'),logEl=document.getElementById('log');
+const url=document.getElementById('url');
+url.value=localStorage.getItem('fm-url')||'../preview.html?machine=test';
+const target=()=>{try{return new URL(frame.src,location.href).origin}catch(e){return '*'}};
+function line(dir,msg,note,cls){const d=document.createElement('div');d.className=dir;
+  d.innerHTML='<b>'+(dir==='in'?'game → ':'machine → ')+(msg&&msg.type||'?')+'</b> '+esc(JSON.stringify(stripType(msg)))+(note?' <span class="'+(cls||'')+'">'+esc(note)+'</span>':'');
+  logEl.prepend(d)}
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const stripType=m=>{if(!m||typeof m!=='object')return m;const{type,...r}=m;return r};
+function check(m,dir){const s=SPEC[m.type];if(!s)return['not in the list','warn'];
+  if((s.from==='game')!==(dir==='in'))return['sent the wrong way','bad'];
+  const miss=s.req.filter(k=>!(k in m));return miss.length?['missing '+miss.join(', '),'bad']:[s.ex?'exists':'proposed','ok']}
+function send(m){const[c,k]=check(m,'out');line('out',m,c,k);try{frame.contentWindow.postMessage(m,target())}catch(e){line('out',m,'could not send: '+e.message,'bad')}}
+
+const CAPS=['board','settings','pause','haptic','save','start','purse','store','counters','seasons'];
+document.getElementById('caps').innerHTML=CAPS.map(c=>`<label><input type="checkbox" data-cap="${c}" ${['board','settings','pause','haptic'].includes(c)?'checked':''}> ${c}</label>`).join('');
+const caps=()=>Object.fromEntries(CAPS.map(c=>[c,document.querySelector(`[data-cap="${c}"]`).checked]));
+
+const OUT={
+  caps:()=>({type:'nibbles-caps',caps:caps()}),
+  player:()=>({type:'nibbles-player',player:'test-player-1',name:'TestNibble',idToken:'fake.id.token',token:'fake.hs.token'}),
+  inventory:()=>({type:'nibbles-inventory',game:'bonkd',items:Object.keys(P.owned),badges:[],levels:[],best:0}),
+  start:()=>{const lv=+document.getElementById('startLv').value||null;return{type:'nibbles-start',mode:document.getElementById('startMode').value,options:{difficulty:document.getElementById('diff').value},level:lv,season:null}},
+  pause:()=>({type:'nibbles-pause'}),resume:()=>({type:'nibbles-resume'}),
+  settings:()=>({type:'nibbles-settings',music:+document.getElementById('music').value,sound:+document.getElementById('sound').value,mute:document.getElementById('mute').checked,vibrate:document.getElementById('vib').checked,options:{fire:document.getElementById('fire').value}}),
+  purse:()=>({type:'nibbles-purse',coin:'waffles',balance:P.balance,owned:P.owned,capped:false}),
+  counters:()=>({type:'nibbles-counters',counters:{lives:{left:P.lives.left,refillAt:new Date(Date.parse(DAY())+864e5).toISOString()}},ok:true})
+};
+document.querySelectorAll('[data-send]').forEach(b=>b.onclick=()=>send(OUT[b.dataset.send]()));
+document.querySelectorAll('[data-pad]').forEach(b=>{const k=b.dataset.pad,code=k===' '?'Space':k,kc=k===' '?32:k==='ArrowLeft'?37:39;
+  b.onpointerdown=()=>send({type:'nibbles-pad',key:k,code,keyCode:kc,down:true});b.onpointerup=b.onpointerleave=()=>send({type:'nibbles-pad',key:k,code,keyCode:kc,down:false})});
+
+/* the machine's automatic answers, with CD's limits */
+addEventListener('message',e=>{if(e.source!==frame.contentWindow)return;const m=e.data;if(!m||typeof m!=='object')return;
+  const[c,k]=check(m,'in');line('in',m,c,k);
+  switch(m.type){
+    case 'nibbles-pad-ready':case 'nibbles-hello':send(OUT.caps());send(OUT.player());send(OUT.settings());break;
+    case 'nibbles-player?':send(OUT.player());break;
+    case 'nibbles-inventory?':send(OUT.inventory());break;
+    case 'nibbles-save':{const n=JSON.stringify(m.data||null).length,now=Date.now();
+      if(n>8192)send({type:'nibbles-save-ok',error:'too-big',bytes:n});
+      else if(now-P.saveAt<10000)send({type:'nibbles-save-ok',error:'too-soon',wait:Math.ceil((10000-(now-P.saveAt))/1000)});
+      else{P.save=m.data;P.saveAt=now;keep();send({type:'nibbles-save-ok',bytes:n,at:new Date(now).toISOString()})}break}
+    case 'nibbles-save?':send({type:'nibbles-save-data',data:P.save,at:P.saveAt?new Date(P.saveAt).toISOString():null});break;
+    case 'nibbles-earn':{refill();const want=Math.max(0,Math.round(+m.amount||0)),lvMax=DECL.coin.perLevelMax,dayMax=typeof DECL.coin.perDayMax==='number'?DECL.coin.perDayMax:Infinity;
+      const got=Math.min(want,lvMax,Math.max(0,dayMax-P.earnedToday));P.balance+=got;P.earnedToday+=got;keep();
+      send({type:'nibbles-purse',coin:'waffles',balance:P.balance,owned:P.owned,capped:got<want});break}
+    case 'nibbles-use':{const n=P.owned[m.id]||0;if(n>0){P.owned[m.id]=n-1;keep()}send({...OUT.purse(),ok:n>0});break}
+    case 'nibbles-counter:use':{refill();const ok=m.id==='lives'&&P.lives.left>0;if(ok){P.lives.left--;keep()}send({...OUT.counters(),ok});break}
+    case 'nibbles-haptic':if(navigator.vibrate&&document.getElementById('vib').checked)try{navigator.vibrate(m.pattern)}catch(_){}break;
+  }});
+
+document.getElementById('load').onclick=()=>{localStorage.setItem('fm-url',url.value);frame.src=url.value;line('out',{type:'(load)'},url.value)};
+document.getElementById('clear').onclick=()=>logEl.innerHTML='';
+document.getElementById('newDay').onclick=()=>{refill(true);line('out',{type:'(new day)'},'counters refilled')};
+document.getElementById('wipe').onclick=()=>{P=fresh();keep();line('out',{type:'(wipe)'},'player state cleared')};
+
+/* the list, for CD */
+document.querySelector('#spec tbody').innerHTML=Object.entries(SPEC).map(([n,s])=>`<tr><td><code>${esc(n)}</code></td><td>${s.from}</td><td>${esc(s.carries)}</td><td><span class="tag ${s.ex?'ex':''}">${s.ex?'exists':'proposed'}</span></td></tr>`).join('');
+load();
+</script>
+</body>
+</html>
