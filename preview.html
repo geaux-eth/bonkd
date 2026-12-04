@@ -770,6 +770,14 @@ html.nt-settings #muteBtn,html.nt-settings .set-row:has(#musOn),html.nt-settings
 </div>
 
 <script>
+/* machine pause, timers: while the Nibble This machine holds the game (nibbles-pause), every timer that hasn't fired waits with the time
+   it had left and picks up from there on nibbles-resume (area card, level card, flourishes), so nothing moves on behind the pause.
+   window.__ntHold is only ever set by machineHold; outside the machine this wrapper just passes timers through. */
+(()=>{const st=window.setTimeout.bind(window),ct=window.clearTimeout.bind(window),T=new Map();let n=1e7;window.__ntHold=false;
+  window.setTimeout=function(fn,ms,...a){if(typeof fn!=='function')return st(fn,ms,...a);const id=++n,r={left:0,h:0};
+    r.due=performance.now()+(+ms||0);r.go=()=>{r.h=0;if(window.__ntHold){r.left=0;return}T.delete(id);fn(...a)};r.h=st(r.go,ms);T.set(id,r);return id};
+  window.clearTimeout=function(id){const r=T.get(id);if(r){T.delete(id);if(r.h)ct(r.h)}else ct(id)};
+  window.__ntTimers=v=>{const t=performance.now();window.__ntHold=v;for(const r of T.values()){if(v&&r.h){ct(r.h);r.h=0;r.left=Math.max(0,r.due-t)}else if(!v&&!r.h){r.due=t+r.left;r.h=st(r.go,r.left)}}};})();
 (function(){
 const TAU=Math.PI*2, INK='#161616', LW=2.4;
 const C={fur:'#1d1d20',furSh:'#3a3a41',tan:'#eec594',tanSh:'#d9aa74',pink:'#f48aa8',pinkSh:'#ffc3d3',white:'#ffffff',red:'#df3a4e',gold:'#ffd23f',goldSh:'#f0b400'};
@@ -948,7 +956,7 @@ addEventListener('message',e=>{if(!ntFrom(e.origin)||!e.data)return;const d=e.da
   if(d.type==='nibbles-settings'){NTS={music:Math.max(0,Math.min(1,+d.music||0)),sound:Math.max(0,Math.min(1,+d.sound||0)),mute:!!d.mute};
     if(typeof d.vibrate==='boolean'){VIB=d.vibrate;applyVib()}applyAudioPrefs()}});
 let NTCAPS=new Set(),NTS=null,ntHold=false;
-function machineHold(v){if(ntHold===v)return;ntHold=v;try{if(AC){if(v)AC.suspend();else if(!paused)AC.resume()}}catch(e){}}
+function machineHold(v){if(ntHold===v)return;ntHold=v;window.__ntTimers(v);if(!v)last=performance.now();try{if(AC){if(v)AC.suspend();else if(!paused)AC.resume()}}catch(e){}}
 function applyNtSettings(){const off=NTS.mute;if(musGain)musGain.gain.value=off?0:.55*NTS.music;if(sfxGain)sfxGain.gain.value=off?0:NTS.sound}
 try{if(window.parent!==window){window.parent.postMessage({type:'nibbles-pad-ready'},'*');window.parent.postMessage({type:'nibbles-player?'},ntTo());window.parent.postMessage({type:'nibbles-caps?'},ntTo())}}catch(e){}
 /* v74 Nibble This player IDs: inside the machine a signed-in member gets a signed idToken (ES256). The edge function nt-link checks it
@@ -1701,7 +1709,7 @@ let WSEQ=null;try{const m=location.search.match(/[?&]w=([\w,]+)/);if(m&&TESTER){
 const EVQ=[],SESS=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():'00000000-0000-4000-8000-'+String(Date.now()).padStart(12,'0').slice(-12);
 const DEV=matchMedia('(pointer:coarse)').matches?'phone':'computer';
 let lastJunk=null;
-setInterval(()=>{if(!paused&&(state==='play'||state==='levelup'||state==='ko'))track('beat',{n:Math.round(t/60)})},60000);
+setInterval(()=>{if(!paused&&!ntHold&&(state==='play'||state==='levelup'||state==='ko'))track('beat',{n:Math.round(t/60)})},60000);
 function track(ev,o){if(TEST)return;o=o||{};EVQ.push({ev,lv:o.lv!==undefined?o.lv:(state==='menu'?null:level),k:o.k==null?null:String(o.k),n:o.n==null?null:Math.round(o.n),m:o.m==null?null:Math.round(o.m),t:Math.round(performance.now()/1000)});if(EVQ.length>300)EVQ.splice(0,EVQ.length-300)}
 setTimeout(()=>{let r=0;try{r=+localStorage.getItem('bonkd-runs')||0}catch(e){}track('session',{lv:null,k:window.parent!==window?'arcade':(matchMedia('(display-mode: fullscreen)').matches||navigator.standalone)?'app':'web',n:r>0?1:0})},0);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&(state==='play'||state==='ko'||state==='story'||state==='levelup'))track('left',{k:state,n:lvlTime})});
