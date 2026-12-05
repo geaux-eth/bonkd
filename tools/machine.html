@@ -111,10 +111,10 @@ const SPEC={
   'nibbles-settings?':{from:'game',ex:1,carries:'asks for the settings',req:[]},
   'nibbles-settings':{from:'machine',ex:1,carries:'music 0-1, sound 0-1, mute, vibrate, options (the game\'s own, e.g. fire-with)',req:['music','sound','mute']},
   'nibbles-haptic':{from:'game',ex:1,carries:'pattern (ms on/off), Android only',req:['pattern']},
-  'nibbles-save':{from:'game',carries:'data (8 KB max, one write per 10 s)',req:['data']},
-  'nibbles-save?':{from:'game',carries:'asks for the saved data',req:[]},
-  'nibbles-save-data':{from:'machine',carries:'data (or null), at (proposed name for the answer)',req:['data']},
-  'nibbles-save-ok':{from:'machine',carries:'bytes, at; or error too-big | too-soon (proposed)',req:[]},
+  'nibbles-save':{from:'both',ex:1,carries:'data (8 KB max, the machine writes the newest at most once per 10 s); from the machine: data, at (answer to nibbles-save?)',req:['data']},
+  'nibbles-save?':{from:'game',ex:1,carries:'asks for the saved data',req:[]},
+  'nibbles-save:ok':{from:'machine',ex:1,carries:'at',req:[]},
+  'nibbles-save:error':{from:'machine',ex:1,carries:'error: too-big | bad-data | signed-out | not-saved',req:['error']},
   'nibbles-earn':{from:'game',carries:'amount, level (at a level clear)',req:['amount']},
   'nibbles-purse':{from:'machine',carries:'coin, balance, owned, capped',req:['balance','owned']},
   'nibbles-use':{from:'game',carries:'id of a used-up item',req:['id']},
@@ -167,7 +167,7 @@ function line(dir,msg,note,cls){const d=document.createElement('div');d.classNam
 const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 const stripType=m=>{if(!m||typeof m!=='object')return m;const{type,...r}=m;return r};
 function check(m,dir){const s=SPEC[m.type];if(!s)return['not in the list','warn'];
-  if((s.from==='game')!==(dir==='in'))return['sent the wrong way','bad'];
+  if(s.from!=='both'&&(s.from==='game')!==(dir==='in'))return['sent the wrong way','bad'];
   const miss=s.req.filter(k=>!(k in m));return miss.length?['missing '+miss.join(', '),'bad']:[s.ex?'exists':'proposed','ok']}
 function send(m){const[c,k]=check(m,'out');line('out',m,c,k);try{frame.contentWindow.postMessage(m,target())}catch(e){line('out',m,'could not send: '+e.message,'bad')}}
 
@@ -178,7 +178,7 @@ const caps=()=>Object.fromEntries(CAPS.map(c=>[c,document.querySelector(`[data-c
 const OUT={
   caps:()=>({type:'nibbles-caps',caps:CAPS.filter(c=>caps()[c])}),
   player:()=>({type:'nibbles-player',player:'test-player-1',name:'TestNibble',idToken:'fake.id.token',token:'fake.hs.token'}),
-  inventory:()=>({type:'nibbles-inventory',game:'bonkd',items:Object.keys(P.owned),badges:[],levels:[],best:0}),
+  inventory:()=>({type:'nibbles-inventory',game:'bonkd',items:Object.keys(P.owned),badges:[],levels:[],best:0,save:P.save||null}),
   start:()=>{const lv=+document.getElementById('startLv').value||null;return{type:'nibbles-start',mode:document.getElementById('startMode').value,options:{difficulty:document.getElementById('diff').value},level:lv,season:null}},
   pause:()=>({type:'nibbles-pause'}),resume:()=>({type:'nibbles-resume'}),
   settings:()=>({type:'nibbles-settings',music:+document.getElementById('music').value,sound:+document.getElementById('sound').value,mute:document.getElementById('mute').checked,vibrate:document.getElementById('vib').checked,options:{fire:document.getElementById('fire').value}}),
@@ -199,10 +199,10 @@ addEventListener('message',e=>{if(e.source!==frame.contentWindow)return;const m=
     case 'nibbles-settings?':send(OUT.settings());break;
     case 'nibbles-inventory?':send(OUT.inventory());break;
     case 'nibbles-save':{const n=JSON.stringify(m.data||null).length,now=Date.now();
-      if(n>8192)send({type:'nibbles-save-ok',error:'too-big',bytes:n});
-      else if(now-P.saveAt<10000)send({type:'nibbles-save-ok',error:'too-soon',wait:Math.ceil((10000-(now-P.saveAt))/1000)});
-      else{P.save=m.data;P.saveAt=now;keep();send({type:'nibbles-save-ok',bytes:n,at:new Date(now).toISOString()})}break}
-    case 'nibbles-save?':send({type:'nibbles-save-data',data:P.save,at:P.saveAt?new Date(P.saveAt).toISOString():null});break;
+      if(n>8192)send({type:'nibbles-save:error',error:'too-big'});
+      else if(now-P.saveAt<10000){const nd=m.data;clearTimeout(P.pt);P.pt=setTimeout(()=>{P.save=nd;P.saveAt=Date.now();keep();send({type:'nibbles-save:ok',at:new Date(P.saveAt).toISOString()})},10000-(now-P.saveAt))}
+      else{clearTimeout(P.pt);P.save=m.data;P.saveAt=now;keep();send({type:'nibbles-save:ok',at:new Date(now).toISOString()})}break}
+    case 'nibbles-save?':send({type:'nibbles-save',data:P.save||null,at:P.saveAt?new Date(P.saveAt).toISOString():null});break;
     case 'nibbles-earn':{refill();if(Date.now()-(P.lastEarn||0)<DECL.coin.minGapSeconds*1000){send({type:'nibbles-purse',coin:'waffles',balance:P.balance,owned:P.owned,capped:true,error:'too-soon'});break}P.lastEarn=Date.now();const want=Math.max(0,Math.round(+m.amount||0)),lvMax=DECL.coin.perLevelMax,dayMax=typeof DECL.coin.perDayMax==='number'?DECL.coin.perDayMax:Infinity;
       const got=Math.min(want,lvMax,Math.max(0,dayMax-P.earnedToday));P.balance+=got;P.earnedToday+=got;keep();
       send({type:'nibbles-purse',coin:'waffles',balance:P.balance,owned:P.owned,capped:got<want});break}

@@ -938,6 +938,10 @@ function ntPump(){if(ntT||!NTQ.length)return;const q=NTQ.shift();try{window.pare
 const ntTitle=s=>String(s).toLowerCase().replace(/(^|[\s'-])([a-z])/g,(m,a,b)=>a+b.toUpperCase()).replace(/'S\b/g,"'s");
 function ntLevel(){ntSend({type:'level',level:(bossMode?'Boss: GRUMBLEMAX':level+' '+ntTitle(sceneName())).slice(0,32)})}
 function ntScore(){if(ntScored)return;ntScored=true;ntSend({type:'score',score:Math.max(0,Math.round(runWaffles||0))},'run')}
+/* a run that ends any other way still reports its waffles: restarting from the pause card scores the old run first (start), and
+   when the page goes away mid-run (the machine closes the game, the tab is closed) the score goes straight out, skipping the queue */
+addEventListener('pagehide',()=>{if(ntScored)return;ntScored=true;try{if(TEST||(typeof JUMP!=='undefined'&&JUMP))return}catch(e){}if(window.parent===window)return;
+  try{window.parent.postMessage({type:'nibbles-event',ev:{type:'score',score:Math.max(0,Math.round(runWaffles||0))},id:'run'},ntTo())}catch(e){}});
 addEventListener('message',e=>{if(!ntFrom(e.origin)||!e.data)return;const d=e.data;
   /* the machine's on-screen stick and buttons (phones) press our keys */
   if(d.type==='nibbles-pad'){const ev=new KeyboardEvent(d.down?'keydown':'keyup',{key:d.key,code:d.code,bubbles:true,cancelable:true});
@@ -948,7 +952,11 @@ addEventListener('message',e=>{if(!ntFrom(e.origin)||!e.data)return;const d=e.da
      nibbles-caps (an array; the fake machine's older draft sends an object of on/off) the game leaves to it */
   if(d.type==='nibbles-caps'){const c=d.caps||[];NTCAPS=new Set(Array.isArray(c)?c:Object.keys(c).filter(k=>c[k]));
     document.documentElement.classList.toggle('nt-pause',NTCAPS.has('pause'));document.documentElement.classList.toggle('nt-settings',NTCAPS.has('settings'));
-    if(NTCAPS.has('settings'))try{window.parent.postMessage({type:'nibbles-settings?'},ntTo())}catch(e){}}
+    if(NTCAPS.has('settings'))try{window.parent.postMessage({type:'nibbles-settings?'},ntTo())}catch(e){}
+    if(NTCAPS.has('save'))try{window.parent.postMessage({type:'nibbles-save?'},ntTo())}catch(e){}}
+  /* the machine's save (cap 'save'): the same run save as Continue, kept on Nibble This so it follows the player to any device */
+  if(d.type==='nibbles-save'&&'data' in d)ntSv=d.data&&typeof d.data==='object'&&d.data.at?d.data:null;
+  if(d.type==='nibbles-inventory'&&'save' in d)ntSv=d.save&&typeof d.save==='object'&&d.save.at?d.save:null;
   /* its Pause (and opening its settings, or leaving the tab) freezes everything: game clock, physics, story, sound;
      its Play carries on. Our own pause card isn't shown: the machine covers the game while it's paused */
   if(d.type==='nibbles-pause')machineHold(true);
@@ -1400,13 +1408,14 @@ addEventListener('keyup',e=>{keys[e.key]=false});
 /* v73 saved runs (Continue, user): the run is saved at the start of every level and of the boss, on this device and on the
    profile, for 12 hours, so a crash, a dead battery or a closed tab costs nothing. A new game, a lost run or a win clears it.
    Never in tester runs or replays. Waffles before the saved level were banked at each clear, so a resume starts fully banked. */
-const SAVE_MS=12*3600e3;let srvSave=null;
+const SAVE_MS=12*3600e3;let srvSave=null,ntSv=null;
+function ntSavePost(data){if(!NTCAPS.has('save'))return;try{if(data&&JSON.stringify(data).length>8000)return;window.parent.postMessage({type:'nibbles-save',data},ntTo())}catch(e){}}
 function saveOK(){try{return !(TEST||JUMP||FXTEST||WSEQ||REPLAY)}catch(e){return false}}
 function localSaveGet(){try{const v=JSON.parse(localStorage.getItem('bonkd-save')||'null');return v&&v.at&&Date.now()-v.at<SAVE_MS?v:null}catch(e){return null}}
-function curSave(){const a=localSaveGet(),b=srvSave&&srvSave.at&&Date.now()-srvSave.at<SAVE_MS?srvSave:null;return a&&b?(a.at>=b.at?a:b):(a||b)}
+function curSave(){const ok=v=>v&&v.at&&Date.now()-v.at<SAVE_MS?v:null;return [localSaveGet(),ok(srvSave),ok(ntSv)].filter(Boolean).sort((x,y)=>y.at-x.at)[0]||null}
 function saveRunState(){if(!saveOK())return;const d={v:1,at:Date.now(),lv:level,boss:bossMode?1:0,mode:modeKey(),chap:Object.keys(chapDone).filter(k=>chapDone[k]),hits:bear.hits|0,oat:bear.oat|0,w:runWaffles,c:runCounts,t:Math.round(t),score:Math.round(score)};
-  try{localStorage.setItem('bonkd-save',JSON.stringify(d))}catch(e){}srvSave=d;if(SB&&myId)SB.rpc('save_run',{p_data:d}).then(()=>{},()=>{})}
-function clearSave(){if(!saveOK())return;try{localStorage.removeItem('bonkd-save')}catch(e){}srvSave=null;if(SB&&myId)SB.rpc('clear_run').then(()=>{},()=>{})}
+  try{localStorage.setItem('bonkd-save',JSON.stringify(d))}catch(e){}srvSave=d;ntSv=d;ntSavePost(d);if(SB&&myId)SB.rpc('save_run',{p_data:d}).then(()=>{},()=>{})}
+function clearSave(){if(!saveOK())return;try{localStorage.removeItem('bonkd-save')}catch(e){}srvSave=null;ntSavePost(null);ntSv=null;if(SB&&myId)SB.rpc('clear_run').then(()=>{},()=>{})}
 function resumeInto(sv){
   level=sv.boss?LAST_LV:clamp(sv.lv|0,1,LAST_LV);for(const k of sv.chap||[])chapDone[k]=true;
   bear.hits=sv.hits|0;bear.oat=sv.oat|0;runWaffles=+sv.w||0;runCounts=Object.assign({},sv.c||{});bankedCounts=Object.assign({},runCounts);bankedW=runWaffles;t=+sv.t||0;score=+sv.score||0;updateWaf();
@@ -1493,6 +1502,7 @@ function updateHp(){const el=$('hp');el.style.width=Math.max(0,ghost.hp/ghost.ma
 
 function start(m,rp,sv){
   audio();REPLAY=rp|0;
+  ntScore();
   if(livesLeft()<=0){showOutOfLives();return}
   ntScored=false;
   mode=m; rng=m==='daily'?mulberry(dayNum()*9973+7):Math.random;
