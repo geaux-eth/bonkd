@@ -1,7 +1,9 @@
--- FOR THE SWITCH (Step 0 go-live), NOT APPLIED YET.
+-- APPLIED Dec 5 2026 (user: "Make everything live").
 -- User, Dec 1: bought lives expire at the daily reset (midnight GMT), so holding Nibbles is the real bonus.
 -- The 10-a-day buy limit also follows the GMT day (was a rolling 24 hours).
 alter table public.waffle_board add column if not exists lives_day date;
+-- lives bought before the switch count as today's, so they last until tonight's reset instead of vanishing now
+update public.waffle_board set lives_day = (now() at time zone 'utc')::date where lives > 0 and lives_day is null;
 
 create or replace function public.buy_life()
 returns jsonb language plpgsql security definer set search_path to 'public' as $function$
