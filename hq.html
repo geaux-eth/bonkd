@@ -242,7 +242,7 @@ function render(S,P,from,to){
   $('t_store').innerHTML=`<tr><th>What</th><th>Count</th><th>Waffles</th></tr>
     <tr><td>Store visits</td><td>${fmt(K.store_opens)}</td><td></td></tr>
     ${Object.keys(B).map(k=>`<tr><td>Bought: ${esc(nm(k))}</td><td>${fmt(B[k].n)}</td><td>${fmt(B[k].waffles)}</td></tr>`).join('')||'<tr><td>Supers bought</td><td>0</td><td></td></tr>'}
-    <tr><td>Lives bought</td><td>${fmt(K.lives_bought)}</td><td>${fmt(K.lives_bought*1000)}</td></tr>
+    <tr><td>Lives bought</td><td>${fmt(K.lives_bought)}</td><td>${fmt(K.lives_bought*2500)}</td></tr>
     <tr><td>Continues used</td><td>${fmt(K.continues)}</td><td></td></tr>
     <tr><td>Hit "out of lives"</td><td>${fmt(K.out_of_lives)}</td><td></td></tr>
     <tr><td>Tapped "buy waffles"</td><td>${fmt(K.buy_waffles_taps)}</td><td></td></tr>
@@ -275,7 +275,7 @@ function insights(S,P){const K=S.kpi,out=[],F=S.funnel;
   if(K.out_of_lives>=2)out.push({t:K.lives_bought<K.out_of_lives*.15?'warn':'',h:`${K.out_of_lives} times players ran out of lives; ${K.lives_bought} lives were bought.`,a:'This is the main moment to sell. Test a cheaper first life, or a one-tap "keep going" on the out-of-lives card.'});
   const G=S.gifts||{},GM=S.gift_miss||{};const miss=Object.keys(GM).filter(k=>(GM[k]||0)>=2).map(k=>({k,r:(G[k]||0)/((G[k]||0)+GM[k])})).sort((a,b)=>a.r-b.r)[0];if(miss&&miss.r<.8)out.push({h:`${nm(miss.k)} drops are caught only ${Math.round(miss.r*100)}% of the time.`,a:'Booster may be tossing it somewhere hard to reach. Toss it closer to Todd.'});
   const gk=Object.keys(G).sort((a,b)=>G[b]-G[a]);if(gk.length>=3)out.push({h:`Most caught: ${nm(gk[0])} (${G[gk[0]]}). Least: ${nm(gk[gk.length-1])} (${G[gk[gk.length-1]]}).`,a:'Use the favourites in clips and the store; check the least-seen items are dropping often enough to be discovered.'});
-  if(K.runs>=3){const per=K.waffles_rewarded/K.runs;out.push({h:`Runs pay ${fmt(Math.round(per))} waffles on average.`,a:`At that rate a player needs ${Math.ceil(2500/Math.max(1,per))} runs for the Ivy Launcher (2,500) and ${Math.ceil(25000/Math.max(1,per))} for Mega Beans (25,000). Tune payouts or prices against that.`})}
+  if(K.runs>=3){const per=K.waffles_rewarded/K.runs;out.push({h:`Runs pay ${fmt(Math.round(per))} waffles on average.`,a:`At that rate a player needs ${Math.ceil(5000/Math.max(1,per))} runs for the Ivy Launcher (5,000) and ${Math.ceil(100000/Math.max(1,per))} for Mega Beans (100,000). Tune payouts or prices against that.`})}
   const R=S.retention||{};if(R.cohort_d1>=3){const r=R.ret_d1/R.cohort_d1;out.push({t:r<.25?'warn':'good',h:`${Math.round(r*100)}% of players came back after their first day.`,a:r<.25?'Give a reason to return: the daily lives already reset at midnight GMT, so say so on the out-of-lives card, and add a daily waffle bonus.':'Good stickiness. Daily events will build on it.'})}
   const D=S.devices||{};const ph=(D.phone||{}).sessions||0,pc=(D.computer||{}).sessions||0;if(ph+pc>=5)out.push({h:`${pct(ph,ph+pc)} of sessions are on phones, ${pct(pc,ph+pc)} on computers.`,a:'Test every change on the bigger group first.'});
   return out}

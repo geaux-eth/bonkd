@@ -521,7 +521,7 @@ html.nt-settings #muteBtn,html.nt-settings .set-row:has(#musOn),html.nt-settings
       <button class="btn red go" id="playBtn"><img class="wicon" id="btnWaf" alt="">Play</button>
       <p class="sub outline" id="menuBest" hidden></p>
       <p class="howto" id="menuHow"></p>
-      <div class="links menu-links"><button class="link" id="boardBtn">Leaderboard</button><button class="link" id="storeBtn">Waffle Store</button><button class="link" id="badgeBtn">Progress</button></div>
+      <div class="links menu-links"><button class="link" id="boardBtn" hidden>Leaderboard</button><button class="link" id="storeBtn">Waffle Store</button><button class="link" id="badgeBtn">Progress</button></div>
     </div>
   </div>
   <button class="mute" id="muteBtn" aria-label="Mute sound" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z" fill="#ffd23f" stroke="#161616" stroke-width="1.8" stroke-linejoin="round"/><path class="w" d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="#161616" stroke-width="1.8" stroke-linecap="round"/><path class="x" d="M15.5 9.5l5 5m0-5l-5 5" fill="none" stroke="#df3a4e" stroke-width="2.4" stroke-linecap="round"/></svg></button>
@@ -595,7 +595,7 @@ html.nt-settings #muteBtn,html.nt-settings .set-row:has(#musOn),html.nt-settings
       <button class="link" id="overHandle" type="button" hidden>Pick a handle for the Leaderboard</button>
       <div class="btns"><button class="btn red" id="againBtn">Replay</button><button class="btn plain" id="menuBtn">Menu</button></div>
       <a class="sharex" id="shareRun" href="#" target="_blank" rel="noopener">Share on X</a>
-      <div class="links"><button class="link" id="boardBtn2">Leaderboard</button><span class="dot">·</span><button class="link" id="storeBtn2">Waffle Store</button></div>
+      <div class="links"><button class="link" id="boardBtn2" hidden>Leaderboard</button><span class="dot" hidden>·</span><button class="link" id="storeBtn2">Waffle Store</button></div>
     </div>
   </div>
 
@@ -875,9 +875,9 @@ let SEEN={};try{SEEN=JSON.parse(localStorage.getItem('bonkd-seen')||'{}')||{}}ca
 const FIRST={oat:'YELLOW RINGS SOAK UP BONKS',beam:'BOOSTER BLASTS GRUMBLE FOR YOU',shoe:'# TO HONK · 5 BLASTS',bearhand:'DOUBLE DAMAGE FOR 15 SECONDS',gum:'# TO BLOW A BUBBLE · 3 BUBBLES',waffli:'GRUMBLE THROWS WAFFLES FOR 10 SECONDS',pie:'2 PIES · # TO THROW · THEY FIND GRUMBLE',banana:'# TO THROW · HITS GRUMBLE TWICE',jello:'JUNK BOUNCES OFF IT',bun:'# TO LOB · 3 PER SOCK',zooka:'# TO FIRE · 6 BARNYARD BLASTS',
   bucket:'BLOCKS 2 BONKS · CATCHES LIGHTNING',mitt:'CATCHES UP TO 3 PIECES OF JUNK · # TO THROW',magnet:'CATCHES METAL JUNK NEAR YOU · # TO FIRE IT BACK',paddle:'12 SECONDS · # TO SWOT',snail:'EVERYTHING SLOWS DOWN',kit:'HEALS ALL YOUR BONKS',ivy:'# TO LAUNCH · GRUMBLE GETS ITCHY',porcu:'# TO POP · QUILL STORM!',beans:'TODD GOES GIANT · # TO SMASH',lmu:'# TO LIGHT \'EM UP!'};
 const HAND={pie:1,banana:1,shoe:1,gum:1,jello:1,bun:1,zooka:1,mitt:1,magnet:1,paddle:1,ivy:1,porcu:1,beans:1,lmu:1};
-const SUPER={beam:{price:10000,tier:'beam',label:'Heavenly',desc:'Booster to the rescue!'},ivy:{price:2500,tier:'effective',label:'Effective',desc:'The itchiest threads in town!'},
-  porcu:{price:5000,tier:'omghost',label:'Really Effective',desc:'Ouch is right!'},
-  beans:{price:25000,tier:'unbearable',label:'Really Really Effective',desc:"They're good for your heart!"}};
+const SUPER={beam:{price:40000,tier:'beam',label:'Heavenly',desc:'Booster to the rescue!'},ivy:{price:5000,tier:'effective',label:'Effective',desc:'The itchiest threads in town!'},
+  porcu:{price:15000,tier:'omghost',label:'Really Effective',desc:'Ouch is right!'},
+  beans:{price:100000,tier:'unbearable',label:'Really Really Effective',desc:"They're good for your heart!"}};
 const SUPER_BASE={effective:.45,omghost:.7,beam:.85,unbearable:1.1};
 /* what each store super deals in one go, as a share of Grumble's full health (GRUMBLEMAX takes half): blanket < porcu < beam < beans */
 const SHIT={ivy:15,porcu:22,beam:30,beans:40};   /* what each super deals in one go: blanket < porcu < beam < beans */
@@ -899,7 +899,7 @@ function MD(){try{if(JUMP||FXTEST||WSEQ||TEST)return MODES.golden}catch(e){}retu
 function modeKey(){try{if(JUMP||FXTEST||WSEQ||TEST)return 'golden'}catch(e){}return MODES[RMODE]?RMODE:'golden'}
 function charcoalOpen(){return !!store('bonkd-charcoal')||!!(prof&&prof.charcoal)}
 function isCleared(){if(JUMP||FXTEST||WSEQ)return false; /* v63: tester runs always play like a first run (chapters, no free juice) */ return !!store('bonkd-cleared')||!!(wallet.cleared&&wallet.cleared())}
-const LIFE_PRICE=1000,LIFE_DAY_MAX=10,BASE_LIVES=3,NIB_MAX=25;
+const LIFE_PRICE=2500,LIFE_DAY_MAX=10,BASE_LIVES=3,NIB_MAX=25;
 let nibbles=0,shownLives=-1;
 /* daily lives: everyone gets BASE_LIVES (+1 per Nibble held) per day, shared by every run that day. The day turns over at
    midnight GMT. When they're gone you're out until then, unless you use lives you bought with waffles. */
@@ -1006,6 +1006,11 @@ async function buyLife(){const r=await wallet.buyLife(),m=$('contMsg');
   if(r&&r.ok){track('buy_life',{n:LIFE_PRICE});m.textContent='Got a life!';snd('lifeUp')||sfx.power()}
   else m.textContent=r&&r.reason==='limit'?"You've bought 10 lives today. More tomorrow!":r&&r.reason==='not_enough'?"You don't have enough waffles.":"Couldn't reach the store. Try again.";
   m.hidden=false;shownLives=-1;renderLives();renderCont()}
+/* v78 economy reset (user, Dec 5): with the move to the Nibble This leaderboards every wallet starts again at 0, once per device.
+   Owned supers, lives, progress, badges and the saved run's level stay; the saved run's waffles count from 0. */
+try{if(localStorage.getItem('bonkd-econ')!=='2'){['bonkd-waffles','bonkd-bonus','bonkd-spent','bonkd-bestrun'].forEach(k=>localStorage.setItem(k,'0'));
+  const sv=JSON.parse(localStorage.getItem('bonkd-save')||'null');if(sv){sv.w=0;sv.c={};localStorage.setItem('bonkd-save',JSON.stringify(sv))}
+  localStorage.setItem('bonkd-econ','2')}}catch(e){}
 /* waffle wallet: local by default; the website version swaps in the shared one */
 let wallet={
   bal(){return Math.max(0,store('bonkd-waffles')+store('bonkd-bonus')-store('bonkd-spent'))},
@@ -1023,10 +1028,10 @@ const WT=[
   {k:'unicorn',name:'BIRTHDAY UNICORN WAFFLE',v:250,w:9,lv:6},
   {k:'ring',name:'ENGAGEMENT WAFFLE',v:1000,w:6,lv:12},
   {k:'refund',name:'TAX REFUND WAFFLE',v:500,w:9,lv:9},
-  {k:'tree',name:'WAFFLE TREE',v:5000,w:4.5,lv:20},
-  {k:'barrow',name:'WHEELBARROW OF WAFFLES',v:2000,w:6,lv:16},
-  {k:'truck',name:'DUMP TRUCK OF WAFFLES',v:10000,w:1.5,lv:24},
-  {k:'lotto',name:'WAFFLE LOTTO TICKET',v:25000,w:.3,lv:27}];
+  {k:'tree',name:'WAFFLE TREE',v:1000,w:4.5,lv:20},
+  {k:'barrow',name:'WHEELBARROW OF WAFFLES',v:500,w:6,lv:16},
+  {k:'truck',name:'DUMP TRUCK OF WAFFLES',v:2000,w:1.5,lv:24},
+  {k:'lotto',name:'WAFFLE LOTTO TICKET',v:5000,w:.3,lv:27}];
 const QUIP={chicken:'Winner winner, chicken dinner!',report:'Look, Ma! Straight A\'s!',unicorn:'Is it my birthday?!',ring:'I said YES!',refund:'Uncle Sam paid ME back!',tree:'Waffles DO grow on trees!',barrow:'Load \'er up!',truck:'Back it up! Beep beep!',lotto:'I\'m a WAFFLE-AIRE!'};
 let quip=null;
 const WTK={};WT.forEach(t=>WTK[t.k]=t);
@@ -2406,7 +2411,7 @@ function update(dt){
   if(!showCur&&showQ.length&&state!=='menu')showCur={T:showQ.shift(),t:0,stage:-1};
   if(showCur){const c=showCur,T=c.T,x=clamp(bear.x,230*S,W-230*S),y=GY-(300*bear.gs)*S;c.t+=dt;
     if(c.stage<0){c.stage=0;pop(T.name+'!',x,y,'#ffd23f',T.v>=2000?38:32,2);pop('+'+T.v.toLocaleString()+' WAFFLES',x,y+36*S,'#8ee26b',22,2);pops[pops.length-1].rot=0;sfx.win();burst(x,y,'#ffd23f',T.v>=2000?28:16);
-      if(T.v>=2000){shake=.5;pop(T.v>=10000?'JACKPOT!':'WHOA!',x,y-46*S,C.red,T.v>=10000?60:46,1.8)}}
+      if(T.v>=1000){shake=.5;pop(T.v>=2000?'JACKPOT!':'WHOA!',x,y-46*S,C.red,T.v>=2000?60:46,1.8)}}
     if(c.stage===0&&c.t>1.4)c.stage=1;
     if(c.stage===1&&c.t>(state==='levelup'&&showQ.length?1.6:3.8))showCur=null}
 
@@ -5067,12 +5072,12 @@ function inkBox(el){const r=el.getBoundingClientRect(),cs=getComputedStyle(el),x
 function layoutMenuLinks(){
   if(state!=='menu'||ROT)return;const menu=$('menu');if(menu.hidden)return;
   const mb=$('menuBest'),key=W+'x'+H+':'+!!bgArt()+':'+document.fonts.status+':'+($('menuLogo').complete?1:0)+':'+(mb.hidden?'':mb.textContent);if(key===mlKey)return;
-  const lk=document.querySelector('.menu-links'),lb=$('boardBtn'),ws=$('storeBtn'),pb=$('playBtn');
+  const lk=document.querySelector('.menu-links'),lb=$('storeBtn'),ws=$('badgeBtn'),pb=$('playBtn');   /* v78: our Leaderboard is gone (Nibble This's boards only), so Waffle Store and Progress share the space */
   lk.style.marginTop='0px';lk.style.gap='0px';
   const zs=lb.getBoundingClientRect().height/(lb.offsetHeight||1)||1;
   /* the waffle stats line under Play counts as part of Play, so the links space out below it, never on top of it */
-  const pBot=Math.max(pb.getBoundingClientRect().bottom,mb.hidden?0:mb.getBoundingClientRect().bottom+4),a=inkBox(lb),b=inkBox(ws),c3=inkBox($('badgeBtn')),line=grassLineY();
-  const h1=a.bot-a.top,h2=b.bot-b.top,h3=c3.bot-c3.top,g=(line-pBot-h1-h2-h3)/4;if(!(g>2))return;   /* three links (v66 Badges), evenly spaced down to the grass */
+  const pBot=Math.max(pb.getBoundingClientRect().bottom,mb.hidden?0:mb.getBoundingClientRect().bottom+4),a=inkBox(lb),b=inkBox(ws),line=grassLineY();
+  const h1=a.bot-a.top,h2=b.bot-b.top,g=(line-pBot-h1-h2)/3;if(!(g>2))return;   /* two links, evenly spaced down to the grass */
   /* move Leaderboard's ink top to pBot+g, Waffle Store's ink top to Leaderboard's ink bottom + g (Badges follows at the same gap) */
   lk.style.marginTop=((pBot+g-a.top)/zs)+'px';
   const b2=inkBox(ws),a2=inkBox(lb);lk.style.gap=((a2.bot+g-b2.top)/zs)+'px';

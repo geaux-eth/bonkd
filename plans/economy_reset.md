@@ -1,4 +1,4 @@
-# Economy reset plan (approved by the user Nov 30, ON HOLD)
+# Economy reset plan (approved Nov 30; APPLIED Dec 5 2026, v78)
 
 Trigger: do this only when the user says "let's make the leaderboard changes" (when BONKD moves to CD's Nibble This leaderboard). The reset is announced as part of that move.
 
