@@ -46,6 +46,9 @@
 - MILLIONAIRE renamed WAFFLEMONGER, 500,000 waffles caught (id stays 'millionaire'; renamed on the arcade row too). EXPLORER hidden on the Progress page until Quests ship (and secret on the arcade row). The end card's "Leaderboard total" line now reads "Waffles caught in all: N."
 - Lotto odds today (user asked): ~0.4% per level clear on 27-31 and ~1.4% from GRUMBLEMAX's burst, ~3.5% per full winning run; nobody has caught one. User chose 4x (Dec 8): Lotto weight .3 -> 1.2 (WT), about 1 in 7 full winning runs, close to the Dump Truck's 1.5.
 
+## v81 LIVE (user, Dec 8): end card wording, no "run"
+- End card: "This Game" caption over the big number, then pills "Best Game N" (or "New Best Game!", device best, bonkd-bestrun) and "Total Waffles Caught N" (showTWC: the account's waffles from submit_run, or the device total offline; hidden in test). User doesn't want "run" anywhere players read: "End game" on the continue card, "Your saved game on..." on Play, save notes say game and no longer mention the Leaderboard. Phone layout: the caption sits with the number in the right column.
+
 ## Tournaments plan (user, Nov 30)
 - plans/tournaments.md: tournaments are a clean slate with rules set per tournament; a BASIC tournament carries in nothing earned (no hard mode, no beaten-the-game perks, no owned supers).
 

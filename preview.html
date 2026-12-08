@@ -285,6 +285,7 @@ body.keys .act::after{content:'SPACE';position:absolute;bottom:-18px;left:50%;tr
 .st-need .go .wicon,.nw .go .wicon{width:30px;height:24px}
 .nw .go{font-size:19px;margin:0}
 .ovstats{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:2px 0}
+#over .ov-cap{margin:2px 0 -6px;font-family:var(--display);font-size:15px;letter-spacing:.06em;color:var(--ink)}
 .ovstats span{font-family:var(--display);font-size:15px;letter-spacing:.03em;padding:6px 11px 3px;border:2.5px solid var(--ink);border-radius:999px;background:var(--cream);box-shadow:2px 2px 0 var(--ink);display:inline-flex;align-items:center;gap:6px}
 .ovstats .wicon{width:22px;height:18px;object-fit:contain}
 #stNo{z-index:17}
@@ -367,7 +368,8 @@ body.keys .act::after{content:'SPACE';position:absolute;bottom:-18px;left:50%;tr
 @keyframes lvin{from{transform:scale(.4) rotate(-6deg);opacity:0}to{transform:none;opacity:1}}
 .short #over .card{width:min(640px,100%);grid-template-columns:1fr 1fr;grid-auto-flow:row dense;column-gap:22px;row-gap:6px;align-items:center;padding:12px 18px}
 .short #over .card>*{grid-column:2}
-.short #over .card>:nth-child(-n+4){grid-column:1}
+.short #over .card>:nth-child(-n+3){grid-column:1}
+.short #over .ov-cap{margin:0 0 -8px}
 .short #over .card>.ov-pre{align-self:end}
 .short #overScore{font-size:46px}
 .short #over .ovstats{flex-wrap:nowrap}
@@ -579,7 +581,7 @@ html.nt-settings #muteBtn,html.nt-settings .set-row:has(#musOn),html.nt-settings
       <h2 class="logo red" aria-label="Bonkd!"><span>B</span><span>O</span><span>N</span><span>K</span><span>D</span><span>!</span></h2>
       <div class="cont-lives"><img id="contImg" alt=""><span class="outline">×</span><b class="outline" id="contN">3</b></div>
       <p class="note" id="contNote">Use a life to keep going?</p>
-      <div class="btns"><button class="btn red" id="contBtn">Use a life</button><button class="btn plain" id="contEnd">End run</button></div>
+      <div class="btns"><button class="btn red" id="contBtn">Use a life</button><button class="btn plain" id="contEnd">End game</button></div>
       <button class="btn small buy" id="contBuy" type="button">Buy a life</button>
       <p class="note" id="contMsg" hidden></p>
     </div>
@@ -589,8 +591,9 @@ html.nt-settings #muteBtn,html.nt-settings .set-row:has(#musOn),html.nt-settings
       <p class="pre outline ov-pre" id="overPre">You got</p>
       <h2 class="logo red" id="overLogo" aria-label="Bonkd!"><span>B</span><span>O</span><span>N</span><span>K</span><span>D</span><span>!</span></h2>
       <p class="label" id="overMode">Level 1</p>
+      <p class="ov-cap">This Game</p>
       <p class="big" id="overScore">0</p>
-      <div class="ovstats"><span id="overNote">Best 0</span><span id="overWaf"><img class="wicon" alt=""><b id="overWafN">+0</b></span></div>
+      <div class="ovstats"><span id="overNote">Best Game 0</span><span id="overWaf" hidden><img class="wicon" alt=""><b id="overWafN">0</b></span></div>
       <p class="note" id="saveNote" hidden></p>
       <button class="link" id="overHandle" type="button" hidden>Pick a handle for the Leaderboard</button>
       <div class="btns"><button class="btn red" id="againBtn">Replay</button><button class="btn plain" id="menuBtn">Menu</button></div>
@@ -630,7 +633,7 @@ html.nt-settings #muteBtn,html.nt-settings .set-row:has(#musOn),html.nt-settings
         <button class="btn pc-b" id="pcNew" type="button"><span>New Game</span></button>
         <button class="btn plain pc-b pc-off" id="pcTour" type="button" disabled><span>Tournament</span><span class="sticker gold">Coming soon!</span></button>
       </div>
-      <div class="pc-ask" id="pcAsk" hidden><p class="note">Start over? Your saved run on <b id="pcAskLv"></b> ends.</p><div class="btns"><button class="btn red small" id="pcAskYes" type="button">Start over</button><button class="btn plain small" id="pcAskNo" type="button">Keep it</button></div></div>
+      <div class="pc-ask" id="pcAsk" hidden><p class="note">Start over? Your saved game on <b id="pcAskLv"></b> ends.</p><div class="btns"><button class="btn red small" id="pcAskYes" type="button">Start over</button><button class="btn plain small" id="pcAskNo" type="button">Keep it</button></div></div>
       <button class="link" id="pcBack" type="button">Back</button>
     </div>
   </div>
@@ -2576,13 +2579,14 @@ function showOver(){ntScore();if(!REPLAY)clearSave();
   state='over'; curSong=null;
   track('run_end',{n:score,m:runWaffles,k:Math.round(t)});
   /* v68 (user: players read the old hidden score as waffles, "307,466 saved" after a 13k-waffle run): the card shows only waffles now.
-     Big number = waffles grabbed this run; Best = the most waffles grabbed in one run on this device; the Leaderboard total comes in saveNote. */
+     v81 (user): This Game (big number), Best Game (most waffles in one game on this device), Total Waffles Caught (all games, the
+     account's total once the game is saved: showTWC). No "run" wording anywhere players read. */
   const s=Math.max(0,Math.round(runWaffles)), best=store('bonkd-bestrun'), nb=s>best&&s>0;
   if(nb)store('bonkd-bestrun',s);
   $('overMode').textContent='Made it to Level '+level;
   $('overScore').textContent=s.toLocaleString();
-  $('overNote').textContent=nb?'New best run!':'Best run '+best.toLocaleString();
-  $('overWafN').textContent='waffles';
+  $('overNote').textContent=nb?'New Best Game!':'Best Game '+best.toLocaleString();
+  $('overWaf').hidden=true;
   $('saveNote').hidden=true;
   $('hud').hidden=true; $('over').hidden=false; $('chips').innerHTML=''; chipKey='';
   store('bonkd-bestlvl',Math.max(level,store('bonkd-bestlvl')));
@@ -2817,6 +2821,7 @@ $('stBuyW').onclick=buyWaffles; $('noBuy').onclick=buyWaffles; $('noClose').oncl
 const GAME_URL='https://geaux-eth.github.io/bonkd/';
 const xURL=t=>'https://x.com/intent/post?text='+encodeURIComponent(t)+'&url='+encodeURIComponent(GAME_URL);
 const tc=n=>n.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase()).replace(/\b(Of|And)\b/g,w=>w.toLowerCase());
+function showTWC(n){if(!(n>=0))return;$('overWafN').textContent='Total Waffles Caught '+Math.round(n).toLocaleString();$('overWaf').hidden=false}
 function runBrag(){
   if(runTop&&runTop.v>=1000)return 'I just grabbed a '+tc(runTop.name)+' in Bonkd! 🧇 Made it to Level '+level+' with '+Math.round(runWaffles).toLocaleString()+' waffles. Don\'t get BONKD!';
   return 'I made it to Level '+level+' in Bonkd and grabbed '+Math.round(runWaffles).toLocaleString()+' waffles! 🧇 Think you can beat me? Don\'t get BONKD!';
@@ -2940,20 +2945,20 @@ async function bankLevel(){if(TEST)return;if(bankBusy)return bankBusy;
   try{await bankBusy}finally{bankBusy=null}}
 async function saveRun(){
   setTimeout(flushEv,1500);
-  if(TEST){$('saveNote').textContent='Test mode: this run is not saved.';$('saveNote').hidden=false;return}
+  if(TEST){$('saveNote').textContent='Test mode: this game is not saved.';$('saveNote').hidden=false;return}
   store('bonkd-waffles',localWaf()+runWaffles-bankedW);
-  if(!SB||!myId)return;
+  if(!SB||!myId){showTWC(localWaf());return}
   {
     try{
       const {data,error}=await SB.rpc('submit_run',{p_counts:unbankedCounts(),p_level:level,p_seconds:Math.round(t),p_mode:modeKey()});bankedCounts=Object.assign({},runCounts);bankedW=runWaffles;
       if(error)throw error;
       prof.waffles=data.waffles;srvBadges(true);prof.best=data.best;prof.wallet=(+data.waffles||0)+(+data.bought||0)+(+data.bonus||0)-(+data.spent||0);prof.owned=data.owned||prof.owned;
-      if(runWaffles){$('saveNote').textContent='Waffles caught in all: '+(+data.waffles).toLocaleString()+'.';$('saveNote').hidden=false}
+      showTWC(+data.waffles);
       loadTop();
     }catch(e){
       const m=String(e&&e.message||'');
       if(!runWaffles)return;
-      $('saveNote').textContent=/slow down/.test(m)?'Easy, speedy! Wait a few seconds between runs for the Leaderboard to count them.':(/too|unknown|range/.test(m)?"That run didn't pass the waffle check, so it wasn't added to the board.":"Couldn't reach the Leaderboard. Your waffles are still counted on this device.");
+      $('saveNote').textContent=/slow down/.test(m)?'Easy, speedy! Wait a few seconds between games so your waffles count.':(/too|unknown|range/.test(m)?"That game didn't pass the waffle check, so its waffles weren't counted.":"Couldn't save your waffles right now. They're still counted on this device.");
       $('saveNote').hidden=false;
     }
   }
