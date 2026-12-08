@@ -950,6 +950,8 @@ addEventListener('message',e=>{if(!ntFrom(e.origin)||!e.data)return;const d=e.da
   if(d.type==='nibbles-player'&&d.idToken){ntTok={player:String(d.player||''),idToken:String(d.idToken)};ntLink()}
   /* Step 1 of Just the Game: the machine's own pause, settings and vibration (guide: "The machine"). What it lists in
      nibbles-caps (an array; the fake machine's older draft sends an object of on/off) the game leaves to it */
+  /* v79: Nibble This answers every event; log refusals (and each score it keeps) so a missing score can be traced */
+  if(d.type==='nibbles-event-ok'){const run=d.id==='run';if(d.error)track('nt_err',{k:String(d.error).slice(0,24),n:run?1:0});else if(run)track('nt_score',{n:+d.score||0,m:d.best?1:0})}
   if(d.type==='nibbles-caps'){const c=d.caps||[];NTCAPS=new Set(Array.isArray(c)?c:Object.keys(c).filter(k=>c[k]));
     document.documentElement.classList.toggle('nt-pause',NTCAPS.has('pause'));document.documentElement.classList.toggle('nt-settings',NTCAPS.has('settings'));
     if(NTCAPS.has('settings'))try{window.parent.postMessage({type:'nibbles-settings?'},ntTo())}catch(e){}
@@ -2324,7 +2326,7 @@ function update(dt){
   if(!bear.ko){
     if(state!=='chapter'&&state!=='menu'){const hw=(bear.gs>1.3?64:44)*S*bear.gs;bear.tx=clamp(bear.tx,hw,W-hw)}
     /* v72: one top speed for every input (user: phones were far easier; a flick used to move Todd across the screen instantly) */
-    const cap=(state==='play'||state==='levelup'||state==='clear')&&!superBG;
+    const cap=state==='play'||state==='levelup'||state==='clear';   /* v79: also while a super plays (obts: on phones the finger raced ahead during the super, then Todd shot across the screen) */
     const tq=INPUT==='touch'?1.7:1;if(cap){const lead=90*S*tq;bear.tx=clamp(bear.tx,bear.x-lead,bear.x+lead)}
     let nx=bear.x+(bear.tx-bear.x)*Math.min(1,dt*12);
     if(cap){const mx=KEYSPD*S*dt*tq;nx=bear.x+clamp(nx-bear.x,-mx,mx)}
