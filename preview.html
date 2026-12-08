@@ -2697,7 +2697,7 @@ const BADGES=[
   ['bonkless','BONKLESS','Clear a level without getting bonked.'],
   ['ultra-bonkless','ULTRA BONKLESS','Clear every level of a setting without getting bonked.'],
   ['connoisseur','CONNOISSEUR','Catch every kind of waffle.'],
-  ['millionaire','MILLIONAIRE','Catch 1,000,000 waffles. Bought waffles don\'t count.'],
+  ['millionaire','WAFFLEMONGER','Catch 500,000 waffles. Bought waffles don\'t count.'],
   ['grumblemax','VICTORIOUS','Defeat GRUMBLEMAX.'],
   ['explorer','EXPLORER','Unlock a Quest.'],
   ['streaker','STREAKER','Play 10 days in a row.']];
@@ -2714,9 +2714,16 @@ function showBadgeToast(){if(btT||!BTQ.length)return;const q=BTQ.shift();
   btT=setTimeout(()=>{t.classList.add('out');btT=setTimeout(()=>{t.hidden=true;btT=0;showBadgeToast()},450)},3200)}
 const cleanLv=new Set();
 function badgeWaffle(k){try{const s=new Set(JSON.parse(localStorage.getItem('bonkd-wkinds')||'[]'));if(s.has(k))return;s.add(k);
-  localStorage.setItem('bonkd-wkinds',JSON.stringify([...s]));if(WT.every(w=>s.has(w.k)))earnBadge('connoisseur')}catch(e){}}
-function badgeMillions(){const n=Math.max(+(prof&&prof.waffles)||0,store('bonkd-waffles')||0);if(n>=1e6)earnBadge('millionaire')}
-function badgeStreak(){try{const d=utcDay(),o=JSON.parse(localStorage.getItem('bonkd-streak')||'{}');if(o.d===d)return;
+  localStorage.setItem('bonkd-wkinds',JSON.stringify([...s]));if(!(SB&&myId)&&WT.every(w=>s.has(w.k)))earnBadge('connoisseur')}catch(e){}}
+function badgeMillions(){if(SB&&myId)return;const n=store('bonkd-waffles')||0;if(n>=5e5)earnBadge('millionaire')}
+/* v79 (user: achievements belong to the player's account, not the device): the server keeps the waffle kinds caught, the days played
+   and the waffles caught for the profile (one Nibble This member = one profile), and my_badges says what's earned. New ones pop. */
+let srvBadgeBusy=0;
+async function srvBadges(loud){if(!SB||!myId||srvBadgeBusy||TEST)return;srvBadgeBusy=1;
+  try{const {data}=await SB.rpc('my_badges');if(Array.isArray(data)){const h=badgeHave();let ch=0;
+    for(const id of data){if(!BADGES.some(b=>b[0]===id)||h.has(id))continue;if(loud)earnBadge(id);else{h.add(id);ch=1;ntSend({type:'badge',id})}}
+    if(ch)localStorage.setItem('bonkd-badges',JSON.stringify([...h]))}}catch(e){}srvBadgeBusy=0}
+function badgeStreak(){if(SB&&myId&&!TEST){SB.rpc('mark_day').then(()=>srvBadges(true),()=>{});return}try{const d=utcDay(),o=JSON.parse(localStorage.getItem('bonkd-streak')||'{}');if(o.d===d)return;
   const y=new Date(Date.now()-864e5).toISOString().slice(0,10),n=o.d===y?(+o.n||0)+1:1;
   localStorage.setItem('bonkd-streak',JSON.stringify({d,n}));if(n>=10)earnBadge('streaker')}catch(e){}}
 $('bdX').onclick=()=>{$('badgePage').hidden=true};
@@ -2740,7 +2747,7 @@ async function onProfileReady(){if(!SB)return;
   try{const {data}=await SB.rpc('my_progress');if(Array.isArray(data))progMerge(data)}catch(e){}
   try{const {data}=await SB.rpc('my_run');if(data&&data.at)srvSave=data}catch(e){}
   /* badges follow the profile: earned on another device, they show here too (quietly, no toasts) */
-  try{const {data}=await SB.rpc('my_badges');if(Array.isArray(data)){const h=badgeHave();let ch=0;for(const id of data)if(BADGES.some(b=>b[0]===id)&&!h.has(id)){h.add(id);ch=1;ntSend({type:'badge',id})}if(ch)localStorage.setItem('bonkd-badges',JSON.stringify([...h]))}}catch(e){}
+  srvBadgeBusy=0;await srvBadges(false);
   /* badges earned before rewards existed are paid quietly once */
   for(const id of badgeHave())if(PAID.has(id))claimBadge(id,true)}
 async function claimBadge(id,quiet){
@@ -2775,7 +2782,7 @@ function renderProgress(){const p=progLocal(),top=maxReached();let cl=0,bk=0,cr=
   for(const b of $('pgMap').querySelectorAll('.pg-t:not(.locked)'))b.onclick=()=>pickLevel(+b.dataset.lv,b);
   $('pgPick').hidden=true;
   const h=badgeHave();$('bdCount').textContent=h.size+' of '+BADGES.length+' earned';
-  $('bdGrid').innerHTML=BADGES.map(([id,nm,how])=>'<div class="bd'+(h.has(id)?'':' locked')+'"><img src="'+BADGE_IMG[id]+'" alt=""><b>'+nm+'</b><p>'+how+'</p></div>').join('')}
+  $('bdGrid').innerHTML=BADGES.filter(([id])=>id!=='explorer'||badgeHave().has(id)).map(([id,nm,how])=>'<div class="bd'+(h.has(id)?'':' locked')+'"><img src="'+BADGE_IMG[id]+'" alt=""><b>'+nm+'</b><p>'+how+'</p></div>').join('')}
 function pickLevel(n,el){for(const t of $('pgMap').querySelectorAll('.sel'))t.classList.remove('sel');el.classList.add('sel');
   const o=progLocal()[n],s=n===31?7:Math.ceil(n/5),rw=n===31?1000:100*s;
   $('pgName').textContent='LEVEL '+n+' · '+lvName(n).toUpperCase();
@@ -2928,7 +2935,7 @@ async function bankLevel(){if(TEST)return;if(bankBusy)return bankBusy;
     if(!SB||!myId){store('bonkd-waffles',localWaf()+w);bankedCounts=Object.assign({},runCounts);bankedW=runWaffles;badgeMillions();return}
     try{const {data,error}=await SB.rpc(REPLAY?'bank_replay':'bank_waffles',{p_counts:c,p_level:level,p_seconds:Math.round(t),p_mode:modeKey()});if(error)throw error;
       store('bonkd-waffles',localWaf()+w);bankedCounts=Object.assign({},runCounts);bankedW=runWaffles;
-      prof.waffles=data.waffles;badgeMillions();prof.best=data.best;prof.wallet=(+data.waffles||0)+(+data.bought||0)+(+data.bonus||0)-(+data.spent||0);prof.owned=data.owned||prof.owned}
+      prof.waffles=data.waffles;srvBadges(true);prof.best=data.best;prof.wallet=(+data.waffles||0)+(+data.bought||0)+(+data.bonus||0)-(+data.spent||0);prof.owned=data.owned||prof.owned}
     catch(e){}})();
   try{await bankBusy}finally{bankBusy=null}}
 async function saveRun(){
@@ -2940,8 +2947,8 @@ async function saveRun(){
     try{
       const {data,error}=await SB.rpc('submit_run',{p_counts:unbankedCounts(),p_level:level,p_seconds:Math.round(t),p_mode:modeKey()});bankedCounts=Object.assign({},runCounts);bankedW=runWaffles;
       if(error)throw error;
-      prof.waffles=data.waffles;prof.best=data.best;prof.wallet=(+data.waffles||0)+(+data.bought||0)+(+data.bonus||0)-(+data.spent||0);prof.owned=data.owned||prof.owned;
-      if(runWaffles){$('saveNote').textContent=(prof.nick?prof.nick+"'s":'Your')+' Leaderboard total: '+(+data.waffles).toLocaleString()+'.';$('saveNote').hidden=false}
+      prof.waffles=data.waffles;srvBadges(true);prof.best=data.best;prof.wallet=(+data.waffles||0)+(+data.bought||0)+(+data.bonus||0)-(+data.spent||0);prof.owned=data.owned||prof.owned;
+      if(runWaffles){$('saveNote').textContent='Waffles caught in all: '+(+data.waffles).toLocaleString()+'.';$('saveNote').hidden=false}
       loadTop();
     }catch(e){
       const m=String(e&&e.message||'');
