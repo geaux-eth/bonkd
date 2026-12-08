@@ -115,10 +115,10 @@ end $$;
 
 -- backfill from the event log (each event's player mapped to the profile it belongs to now)
 with ev as (
-  select coalesce((select d.profile from public.profile_devices d where d.device = e.player), e.player) pid, e.k, (e.at at time zone 'utc')::date day, e.ev
+  select coalesce((select d.profile from public.profile_devices d where d.device = e.player), e.player) pid, e.k, e.ev
     from public.bonkd_events e where e.player is not null)
 insert into public.bonkd_kinds (player, kind) select distinct pid, k from ev where ev = 'waffle' and k = any(public.bonkd_all_kinds()) on conflict do nothing;
 with ev as (
-  select coalesce((select d.profile from public.profile_devices d where d.device = e.player), e.player) pid, (e.at at time zone 'utc')::date day
+  select coalesce((select d.profile from public.profile_devices d where d.device = e.player), e.player) pid, (e.at at time zone 'utc')::date as dy
     from public.bonkd_events e where e.player is not null and e.ev in ('run_start','level_clear','session'))
-insert into public.bonkd_days (player, day) select distinct pid, day from ev on conflict do nothing;
+insert into public.bonkd_days (player, day) select distinct pid, dy from ev on conflict do nothing;

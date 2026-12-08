@@ -2781,7 +2781,7 @@ function renderProgress(){const p=progLocal(),top=maxReached();let cl=0,bk=0,cr=
   $('pgCount').textContent=cl+' of 31 levels cleared · '+bk+' bonkless · '+cr+' of 6 settings all bonkless';
   for(const b of $('pgMap').querySelectorAll('.pg-t:not(.locked)'))b.onclick=()=>pickLevel(+b.dataset.lv,b);
   $('pgPick').hidden=true;
-  const h=badgeHave();$('bdCount').textContent=h.size+' of '+BADGES.length+' earned';
+  const h=badgeHave(),shown=BADGES.filter(([id])=>id!=='explorer'||h.has(id));$('bdCount').textContent=shown.filter(([id])=>h.has(id)).length+' of '+shown.length+' earned';
   $('bdGrid').innerHTML=BADGES.filter(([id])=>id!=='explorer'||badgeHave().has(id)).map(([id,nm,how])=>'<div class="bd'+(h.has(id)?'':' locked')+'"><img src="'+BADGE_IMG[id]+'" alt=""><b>'+nm+'</b><p>'+how+'</p></div>').join('')}
 function pickLevel(n,el){for(const t of $('pgMap').querySelectorAll('.sel'))t.classList.remove('sel');el.classList.add('sel');
   const o=progLocal()[n],s=n===31?7:Math.ceil(n/5),rw=n===31?1000:100*s;
