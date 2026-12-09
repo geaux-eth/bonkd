@@ -98,6 +98,13 @@ canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
 .boss span{font-size:12px;line-height:1;-webkit-text-stroke:1px var(--ink);text-shadow:1px 1px 0 var(--ink)}
 .bar{flex:1;height:10px;border:2px solid var(--ink);border-radius:8px;background:var(--paper);overflow:hidden;box-shadow:2px 2px 0 var(--ink)}
 .bar i{display:block;height:100%;width:100%;background:var(--green);border-right:2px solid var(--ink);box-sizing:border-box;transition:width .2s}
+/* v82 (obts: the bar seemed to stop working after level 5-6: later Grumbles have far more health, so one hit moved it a pixel or two).
+   Every hit now flashes the bar and bumps it, and the health lost stays as a light chunk that drains away after a beat. */
+.bar{position:relative}.bar i{position:relative}
+.bar b{position:absolute;left:0;top:0;bottom:0;width:100%;background:#fff1a6;transition:width .45s ease .35s}
+.boss .bar{transition:transform .12s}
+.boss.hit .bar{transform:scale(1.08,1.35)}
+.boss.hit .bar i{background:#fff!important}
 .meter{display:flex;gap:6px;justify-content:flex-end;align-items:center;padding:3px 4px}
 .meter svg{overflow:visible;width:20px;height:20px;fill:var(--paper);stroke:var(--ink);stroke-width:1.8;stroke-linejoin:round;transition:transform .2s}
 .meter svg .ring{display:none;fill:#ffe600;stroke:#ffe600;stroke-width:7;stroke-linejoin:round}
@@ -509,7 +516,7 @@ html.nt-settings #muteBtn,html.nt-settings .set-row:has(#musOn),html.nt-settings
     <div class="lives outline" id="lives" aria-label="Lives"><img id="livesImg" alt=""><span class="x">×</span><b id="livesN">3</b></div>
     <div class="lvl outline" id="lvl">LV 1</div>
     <div class="waf outline" id="waf" hidden><img class="wicon hudwaf" alt=""><span id="wafN">0</span></div>
-    <div class="boss"><span class="outline" id="bossName">GRUMBLE</span><div class="bar"><i id="hp"></i></div></div>
+    <div class="boss"><span class="outline" id="bossName">GRUMBLE</span><div class="bar"><b id="hpTrail"></b><i id="hp"></i></div></div>
     <div class="meter" id="meter" aria-label="Bonks taken"></div>
     <button class="pause" id="pauseBtn" aria-label="Pause"><i></i><i></i></button>
   </div>
@@ -1508,7 +1515,8 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&!NTCAPS.ha
 
 function resetBoard(){strike=null;zaps=[];limps=[];showQ=[];showCur=null;items=[];pops=[];sparks=[];shots=[];gifts=[];buns=[];animals=[];impacts=[];splats=[];wafs=[];angel=null;slowT=0}
 function setGhost(){lvTop=null;ghost.mega=false;ghost.roarT=0;megaK=1;$('bossName').textContent='GRUMBLE';ghost.pose=null;ghost.fxT=0;ghost.offT=0;ghost.throwA=0;ghost.hold=0;$("hud").classList.remove("intro");ghost.blanket=0;ghost.itch=0;ghost.quills=0;ghost.max=Math.max(1,Math.round(grumHP(level)*MD().hp));ghost.hp=ghost.max;ghost.ko=false;ghost.koT=0;ghost.yOff=-280*S;ghost.splat=0;ghost.throwT=1.6;ghost.say=null;ghost.sayT=2.5;ghost.kdT=-1;ghost.kd=0;strike=null;zapT=6;lvStats={hits:0,bonks:0,waffles:0};updateHp()}
-function updateHp(){const el=$('hp');el.style.width=Math.max(0,ghost.hp/ghost.max*100)+'%';el.style.background=ghost.hp/ghost.max<.35?'#df3a4e':'#8ee26b';$('lvl').textContent=bossMode?'BOSS':'LV '+level}
+let hpFlashT=0;function hpFlash(){const b=document.querySelector('#hud .boss');if(!b)return;b.classList.add('hit');clearTimeout(hpFlashT);hpFlashT=setTimeout(()=>b.classList.remove('hit'),110)}
+function updateHp(){const el=$('hp');el.style.width=Math.max(0,ghost.hp/ghost.max*100)+'%';$('hpTrail').style.width=el.style.width;el.style.background=ghost.hp/ghost.max<.35?'#df3a4e':'#8ee26b';$('lvl').textContent=bossMode?'BOSS':'LV '+level}
 
 function start(m,rp,sv){
   audio();REPLAY=rp|0;
@@ -1998,7 +2006,7 @@ function hitGhost(s){
   else if(s.kind==='banana'){pop('THWACK!',ghost.x,gy-74*GK*S,C.gold,40);sfx.bananaHit()}
   else if(s.kind==='animal'){const q=HITQ[s.animal]||['POW!'];pop(q[Math.floor(Math.random()*q.length)],ghost.x,gy-84*GK*S,C.gold,38,1.2);sfx.ghostHit();if(sfx[s.animal+'Hit'])sfx[s.animal+'Hit']()}
   else if(s.kind!=='bun'){pop('OOF!',ghost.x+rnd(-30,30)*S,gy-74*GK*S,C.white,40);sfx.ghostHit()}
-  updateHp();
+  updateHp();hpFlash();
   if(ghost.hp<=0)ghostDown();
 }
 function grawlix(){const g='#@%&$!*?';let s='';for(let i=0;i<4;i++)s+=g[Math.floor(Math.random()*g.length)];return s+'!'}
