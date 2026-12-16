@@ -51,6 +51,7 @@
 
 ## Lump lives (user, Dec 16; PREVIEW only)
 - Holders get +1 extra daily life for every Nibble they hold with the lump trait, on top of the +1 per Nibble (freeLives = BASE_LIVES + min(nibbles,25) + min(lumps,nibbles,25)). The game reads `lumps` from bonkd:wallet (or a nibbles-wallet answer that carries nibbles). Nibble This sends only the Nibble count today: CD must add the lump count. Live after CD sends it and the user approves.
+- Lump Check card (#lumpCard, showLump): shown on the menu when the machine first sends a numeric lumps (again when the counts change; once a week for players with no lumps). Counts the Nibbles up, bonks Todd's head once per lump, then "+N EXTRA LIVES!" with Congratulations, or "NO LUMPS... YET!" / "NO NIBBLES... YET!" with a nudge to get one. Seen counts in bonkd-lumpck. Testers: ?test&k=... then __lumpPop(n,l). Collection facts (CA, metadata, traits): the Nibble Games project doc claude/nibbles-collection-reference.md.
 
 ## Tournaments plan (user, Nov 30)
 - plans/tournaments.md: tournaments are a clean slate with rules set per tournament; a BASIC tournament carries in nothing earned (no hard mode, no beaten-the-game perks, no owned supers).
