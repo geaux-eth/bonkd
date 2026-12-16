@@ -910,7 +910,7 @@ function modeKey(){try{if(JUMP||FXTEST||WSEQ||TEST)return 'golden'}catch(e){}ret
 function charcoalOpen(){return !!store('bonkd-charcoal')||!!(prof&&prof.charcoal)}
 function isCleared(){if(JUMP||FXTEST||WSEQ)return false; /* v63: tester runs always play like a first run (chapters, no free juice) */ return !!store('bonkd-cleared')||!!(wallet.cleared&&wallet.cleared())}
 const LIFE_PRICE=2500,LIFE_DAY_MAX=10,BASE_LIVES=3,NIB_MAX=25;
-let nibbles=0,shownLives=-1;
+let nibbles=0,lumps=0,shownLives=-1;
 /* daily lives: everyone gets BASE_LIVES (+1 per Nibble held) per day, shared by every run that day. The day turns over at
    midnight GMT. When they're gone you're out until then, unless you use lives you bought with waffles. */
 const utcDay=()=>new Date().toISOString().slice(0,10);
@@ -922,16 +922,16 @@ function freeLeft(){return Math.max(0,freeLives()-dailyUsed())}
 function msToReset(){const n=new Date();return Date.UTC(n.getUTCFullYear(),n.getUTCMonth(),n.getUTCDate()+1)-n.getTime()}
 function lifeBuys(){try{const d=Date.now()+msToReset()-864e5;return (JSON.parse(localStorage.getItem('bonkd-lifebuys')||'[]')||[]).filter(x=>x>d)}catch(e){return[]}}
 function livesLeft(){if(typeof JUMP!=='undefined'&&JUMP)return 9;return freeLeft()+(wallet.lives?wallet.lives():0)}
-function freeLives(){return BASE_LIVES+Math.min(nibbles,NIB_MAX)}
+function freeLives(){return BASE_LIVES+Math.min(nibbles,NIB_MAX)+Math.min(lumps,nibbles,NIB_MAX)} /* +1 more per Nibble with the lump trait (user, Dec 16); the machine sends the count as lumps */
 /* bought lives last until the daily reset at midnight GMT (user, Dec 1: holding Nibbles is the real bonus) */
 function localLivesDay(){try{return localStorage.getItem('bonkd-livesday')||''}catch(e){return ''}}
 function resetWords(){const t=new Date(Date.now()+msToReset()).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}),ms=msToReset(),h=Math.floor(ms/36e5),m=Math.floor(ms%36e5/6e4);return{at:t,in:(h?h+'h ':'')+m+'m'}}
 /* the host page tells the game how many Nibbles the connected wallet holds:
    iframe: parent.postMessage({type:'bonkd:wallet',nibbles:N},'*') from nibblethis.wtf; same page: window.bonkdSetNibbles(N) */
-function setNibbles(n){n=Math.max(0,Math.min(9999,Math.floor(+n||0)));const was=Math.min(nibbles,NIB_MAX);nibbles=n;
+function setNibbles(n,lp){lumps=Math.max(0,Math.min(9999,Math.floor(+lp||0)));n=Math.max(0,Math.min(9999,Math.floor(+n||0)));const was=Math.min(nibbles,NIB_MAX);nibbles=n;
   shownLives=-1}
 window.bonkdSetNibbles=setNibbles;
-addEventListener('message',e=>{if(!/^https:\/\/([a-z0-9-]+\.)*nibblethis\.wtf$/.test(e.origin))return;const d=e.data;if(d&&d.type==='bonkd:wallet')setNibbles(d.nibbles)});
+addEventListener('message',e=>{if(!/^https:\/\/([a-z0-9-]+\.)*nibblethis\.wtf$/.test(e.origin))return;const d=e.data;if(d&&(d.type==='bonkd:wallet'||(d.type==='nibbles-wallet'&&typeof d.nibbles==='number')))setNibbles(d.nibbles,d.lumps)});
 try{if(window.parent!==window)window.parent.postMessage({type:'bonkd:ready'},'*')}catch(e){}
 /* Nibble This arcade bridge (www.nibblethis.wtf/developers): inside the arcade machine, a run's waffles go to the pond board,
    each level reached goes on the player's shelf, clearing a setting earns its badge, and the first time Todd gets a weapon

@@ -49,6 +49,9 @@
 ## v81 LIVE (user, Dec 8): end card wording, no "run"
 - End card: "This Game" caption over the big number, then pills "Best Game N" (or "New Best Game!", device best, bonkd-bestrun) and "Total Waffles Caught N" (showTWC: the account's waffles from submit_run, or the device total offline; hidden in test). User doesn't want "run" anywhere players read: "End game" on the continue card, "Your saved game on..." on Play, save notes say game and no longer mention the Leaderboard. Phone layout: the caption sits with the number in the right column.
 
+## Lump lives (user, Dec 16; PREVIEW only)
+- Holders get +1 extra daily life for every Nibble they hold with the lump trait, on top of the +1 per Nibble (freeLives = BASE_LIVES + min(nibbles,25) + min(lumps,nibbles,25)). The game reads `lumps` from bonkd:wallet (or a nibbles-wallet answer that carries nibbles). Nibble This sends only the Nibble count today: CD must add the lump count. Live after CD sends it and the user approves.
+
 ## Tournaments plan (user, Nov 30)
 - plans/tournaments.md: tournaments are a clean slate with rules set per tournament; a BASIC tournament carries in nothing earned (no hard mode, no beaten-the-game perks, no owned supers).
 
