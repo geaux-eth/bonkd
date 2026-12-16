@@ -86,7 +86,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
 .cont-lives{display:flex;align-items:center;justify-content:center;gap:6px;font-size:40px;line-height:1;margin:6px 0 2px}
 #cont .logo{font-size:clamp(56px,15vmin,92px)}
 .short .cont-lives{font-size:32px;margin:2px 0 0}.short .cont-lives img{width:56px;height:56px}.short #cont .card{gap:5px;padding-top:10px;padding-bottom:12px}.short #contBuy{margin-top:2px}
-/* lump check card (user, Dec 16) */ .lk-pic{height:104px;display:flex;justify-content:center;align-items:flex-end} .lk-pic img{width:100px;height:100px;filter:drop-shadow(3px 3px 0 rgba(0,0,0,.35));transform-origin:50% 90%} .lk-pic img.look{animation:lkLook 1.1s ease-in-out infinite} .lk-pic img.bonk{animation:lkBonk .32s ease-out} .lk-pic img.glow{filter:drop-shadow(0 0 14px #ffd23f) drop-shadow(3px 3px 0 rgba(0,0,0,.35));animation:lkHop .9s ease-in-out infinite} @keyframes lkLook{0%,100%{transform:rotate(0)}25%{transform:rotate(-9deg)}75%{transform:rotate(9deg)}} @keyframes lkBonk{0%{transform:scale(1.12,.84)}60%{transform:scale(.95,1.08)}100%{transform:scale(1)}} @keyframes lkHop{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}} .lk-rows{display:grid;grid-template-columns:1fr 1fr;border:3px solid var(--ink);border-radius:14px;overflow:hidden;background:var(--cream)} .lk-rows>div{display:grid;gap:2px;padding:7px 4px 6px} .lk-rows>div+div{border-left:3px solid var(--ink)} .lk-rows span{font-family:var(--display);font-size:14px;letter-spacing:.04em} .lk-rows b{font-size:40px;line-height:1;font-weight:400;font-variant-numeric:tabular-nums} .lk-rows b.tick{animation:lkBonk .32s ease-out;color:var(--gold)} .lk-big{margin:2px 0 0;font-size:30px;line-height:1.05;color:var(--gold)} .lk-big.no{color:var(--pink)} .lk-mid{display:grid;gap:8px} .card.lk{width:min(400px,100%);gap:6px} .lk .logo{font-size:clamp(34px,7vmin,52px)} .lk .note{margin:0} .short .lk .pre{display:none} .short .lk .logo{font-size:30px} .short .lk-mid{grid-template-columns:auto 1fr;align-items:center} .short .lk-pic{height:auto} .short .lk-pic img{width:64px;height:64px} .short .card.lk{width:min(460px,100%);gap:4px;padding-top:10px;padding-bottom:12px} .short .lk-rows b{font-size:28px} .short .lk-rows span{font-size:12px} .short .lk-big{font-size:22px} .short .lk .note{font-size:13px;line-height:1.3} .short .lk .btn{padding-top:7px;padding-bottom:5px}
+/* lump check card (user, Dec 16) */ .lk-pic{height:100px;display:flex;justify-content:center;align-items:flex-end} .lk-pic img{width:100px;height:100px;filter:drop-shadow(3px 3px 0 rgba(0,0,0,.35));transform-origin:50% 90%} .lk-pic img.look{animation:lkLook 1.1s ease-in-out infinite} .lk-pic img.bonk{animation:lkBonk .32s ease-out} .lk-pic img.glow{filter:drop-shadow(0 0 14px #ffd23f) drop-shadow(3px 3px 0 rgba(0,0,0,.35));animation:lkHop .9s ease-in-out infinite} @keyframes lkLook{0%,100%{transform:rotate(0)}25%{transform:rotate(-9deg)}75%{transform:rotate(9deg)}} @keyframes lkBonk{0%{transform:scale(1.12,.84)}60%{transform:scale(.95,1.08)}100%{transform:scale(1)}} @keyframes lkHop{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}} .lk-rows{width:min(250px,100%);margin:0 auto;display:grid;grid-template-columns:1fr 1fr;border:3px solid var(--ink);border-radius:14px;overflow:hidden;background:var(--cream)} .lk-rows>div{display:grid;gap:1px;padding:5px 4px 4px} .lk-rows>div+div{border-left:3px solid var(--ink)} .lk-rows span{font-family:var(--display);font-size:11px;letter-spacing:.04em} .lk-rows b{font-size:28px;line-height:1;font-weight:400;font-variant-numeric:tabular-nums} .lk-rows b.tick{animation:lkBonk .32s ease-out;color:var(--gold)} .lk-big{margin:2px 0 0;font-size:30px;line-height:1.05;color:var(--gold)} .lk-big.no{color:var(--pink)} .lk-mid{display:grid;gap:10px} .card.lk{width:min(420px,100%);gap:10px} .lk .logo{font-size:clamp(34px,7vmin,52px)} .lk .note{margin:0;font-size:15px;line-height:1.4;white-space:pre-line} .lk .note a{color:var(--red);font-weight:700;text-decoration:underline} .short .lk .logo{font-size:30px} .short .lk-mid{gap:6px} .short .lk-pic{height:54px} .short .lk-pic img{width:54px;height:54px} .short .card.lk{width:min(440px,100%);gap:5px;padding-top:9px;padding-bottom:10px} .short .lk-rows b{font-size:22px} .short .lk-rows span{font-size:10px} .short .lk-big{font-size:20px} .short .lk .note{font-size:13px;line-height:1.4} .short .lk .btn{padding-top:6px;padding-bottom:4px}
 .cont-lives img{width:76px;height:76px;filter:drop-shadow(3px 3px 0 rgba(0,0,0,.35))}
 #contBuy{margin-top:10px}
 #contBuy:disabled,.st-item .buy:disabled:not(.owned){opacity:.45;filter:grayscale(.7);cursor:default}
@@ -634,13 +634,12 @@ html.nt-settings #muteBtn,html.nt-settings .set-row:has(#musOn),html.nt-settings
   </div>
   <div class="overlay dim" id="lumpCard" hidden>
     <div class="card lk">
-      <p class="pre">Nibble</p>
       <h2 class="logo" aria-label="Lump check!">LUMP CHECK!</h2>
       <div class="lk-mid"><div class="lk-pic"><img id="lkImg" alt=""></div>
       <div class="lk-rows"><div><span>NIBBLES</span><b class="outline" id="lkN">0</b></div><div><span>WITH A LUMP</span><b class="outline" id="lkL">0</b></div></div></div>
       <p class="lk-big outline" id="lkBig">Checking...</p>
       <p class="note" id="lkNote"></p>
-      <div class="btns"><button class="btn red" id="lkOk" type="button">Let's go!</button></div>
+      <div class="btns"><button class="btn red" id="lkOk" type="button">PLAY!</button></div>
     </div>
   </div>
   <div class="overlay dim" id="playCard" hidden>
@@ -963,13 +962,16 @@ function showLump(n,l){const run=++lumpRun,img=$('lkImg'),N=$('lkN'),L=$('lkL'),
   else later(()=>{L.textContent='0';sfx.boing()},t0+600);
   later(()=>{ok.hidden=false;
     if(l>0){img.className='glow';big.textContent='+'+li+' EXTRA '+(li===1?'LIFE':'LIVES')+'!';snd('lifeUp')||sfx.power();
-      note.textContent='Congratulations! You hold '+l+(l===1?' Nibble':' Nibbles')+' with a lump, so you get '+li+(li===1?' extra life':' extra lives')+' every day. That\'s '+freeLives()+' lives a day in all.'}
+      note.textContent='Congratulations!\nYou hold '+l+(l===1?' Nibble':' Nibbles')+' with a lump.\nThat\'s '+li+(li===1?' extra life':' extra lives')+' every day, '+freeLives()+' in all.'}
     else if(n>0){img.className='';big.classList.add('no');big.textContent='NO LUMPS... YET!';
-      note.textContent='Not one bonk on '+(n===1?'your Nibble':n===2?'either of your Nibbles':'any of your '+n+' Nibbles')+'! '+(n===1?'It gives':'They give')+' you +'+ni+(ni===1?' life':' lives')+' a day. Add a Bear, Gecko, Raccoon or Wolf with a lump and it gives +1 more!'}
+      lumpNote(note,'None of your Nibbles have a lump.\nEvery Nibble you hold that has a lump earns you an extra life.\n')}
     else{img.className='';big.classList.add('no');big.textContent='NO NIBBLES... YET!';
-      note.textContent='Every Nibble you hold gives you +1 life a day. A Bear, Gecko, Raccoon or Wolf with a lump gives you +2!'}
+      lumpNote(note,'You don\'t hold any Nibbles yet.\nEach Nibble earns you an extra life. One with a lump earns two!\n')}
   },t0+(l>0?lt*lstep+500:1300))}
-$('lkOk').onclick=()=>{lumpRun++;$('lumpCard').hidden=true};
+/* the OpenSea page with every lump selected (Accessory: Wolf, Raccoon, Bear, Gecko Lump; user's link, Dec 16) */
+const LUMP_URL='https://opensea.io/collection/the-nibbles?traits=%5B%7B%22traitType%22%3A%22Accessory%22,%22values%22%3A%5B%22Wolf+Lump%22,%22Raccoon+Lump%22,%22Bear+Lump%22,%22Gecko+Lump%22%5D%7D%5D';
+function lumpNote(el,txt){el.textContent=txt;const a=document.createElement('a');a.href=LUMP_URL;a.target='_blank';a.rel='noopener';a.textContent='Get one here!';el.appendChild(a)}
+$('lkOk').onclick=()=>{lumpRun++;$('lumpCard').hidden=true;if(state==='menu')openPlay()};
 setTimeout(()=>{if(TEST)window.__lumpPop=(n,l)=>{setNibbles(n);lumps=l;showLump(n,l)}},0);
 addEventListener('message',e=>{if(!/^https:\/\/([a-z0-9-]+\.)*nibblethis\.wtf$/.test(e.origin))return;const d=e.data;if(d&&(d.type==='bonkd:wallet'||(d.type==='nibbles-wallet'&&typeof d.nibbles==='number')))setNibbles(d.nibbles,d.lumps)});
 try{if(window.parent!==window)window.parent.postMessage({type:'bonkd:ready'},'*')}catch(e){}
