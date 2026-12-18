@@ -4,9 +4,9 @@
  "rules_link": "kit/NIBBLE_HERO_PLAN.md",
  "spec_block": "Locked per hero, pasted verbatim into every prompt: species, colors, outfit, head-to-body ratio, facing right 3/4, near arm in front, thick black outline, flat colors with one darker shade, plain white background. Sheets: 6 frames, 2 rows of 3, same size and baseline in every cell.",
  "counts": {
-  "slots": 49,
-  "generations": 48,
-  "with_30pct_retries": 62
+  "slots": 51,
+  "generations": 50,
+  "with_30pct_retries": 65
  },
  "slots": [
   {
@@ -886,6 +886,51 @@
     "bucket_eye"
    ],
    "tier": "derived"
+  },
+  {
+   "id": "h_tree",
+   "kind": "still",
+   "generations": 1,
+   "frames": 1,
+   "pose": "standing holding 'TIS THE SEASON, the wrapping-paper crate launcher (2 hands, on the shoulder: near paw on the pistol grip, far paw on the front grip); its open mouth EMPTY (the game draws the tree in it)",
+   "used_for": "standing with the holiday weapon (seasonal, through Jan 6)",
+   "held_item": "tree",
+   "refs": [
+    "hero_full",
+    "item:tree"
+   ],
+   "anchors": [
+    "feet",
+    "crown",
+    "eyes",
+    "barrel_hole",
+    "barrel_angle",
+    "muzzle"
+   ],
+   "tier": "seasonal"
+  },
+  {
+   "id": "w_tree",
+   "kind": "sheet6",
+   "generations": 1,
+   "frames": 6,
+   "pose": "6-frame walk cycle holding 'TIS THE SEASON (2 hands, on the shoulder); same grips every frame; mouth empty",
+   "used_for": "walking with the holiday weapon",
+   "held_item": "tree",
+   "refs": [
+    "hero_full",
+    "item:tree",
+    "h_tree"
+   ],
+   "anchors": [
+    "feet",
+    "crown",
+    "eyes",
+    "barrel_hole",
+    "barrel_angle",
+    "muzzle"
+   ],
+   "tier": "seasonal"
   }
  ]
 }
