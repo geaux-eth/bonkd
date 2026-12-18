@@ -141,6 +141,9 @@
 9. **Sounds**: its own fire sound and its own hit sound, recognizable and funny. Barn-zooka animals are the bar.
 10. **Store icon** and **gift-drop art** checked at real size, in the game, on both phone and computer.
 
+## Prompts always come with their reference files (user rule, repeated Dec 18)
+- Whenever I give the user a prompt that uses reference pictures, I send the actual files (SendUserFile, named by prompt number) in the SAME reply, ready to attach. Never just name them or say "the same reference as before". If a prompt needs none, say so.
+
 ## Art check before saying anything is done (user, Dec 18: "I can't believe you're missing these things")
 - Never judge art from a thumbnail, a whole-sheet view or a zoomed-out composite. Those only show the layout.
 - For every frame, crop each area at 2x or more and look at it alone: face (eyes, mouth, TEETH, tongue), hands/paws/hooves, every limb and joint, outline weight and gaps, effects (puffs, sparks, beams: each needs its own black outline and must not melt into the sticker edge), held items, the sticker edge and anything cut off at the cell edge.
