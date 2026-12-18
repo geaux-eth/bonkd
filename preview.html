@@ -896,9 +896,9 @@ let SEEN={};try{SEEN=JSON.parse(localStorage.getItem('bonkd-seen')||'{}')||{}}ca
 const FIRST={oat:'YELLOW RINGS SOAK UP BONKS',beam:'BOOSTER BLASTS GRUMBLE FOR YOU',shoe:'# TO HONK · 5 BLASTS',bearhand:'DOUBLE DAMAGE FOR 15 SECONDS',gum:'# TO BLOW A BUBBLE · 3 BUBBLES',waffli:'GRUMBLE THROWS WAFFLES FOR 10 SECONDS',pie:'2 PIES · # TO THROW · THEY FIND GRUMBLE',banana:'# TO THROW · HITS GRUMBLE TWICE',jello:'JUNK BOUNCES OFF IT',bun:'# TO LOB · 3 PER SOCK',zooka:'# TO FIRE · 6 BARNYARD BLASTS',
   bucket:'BLOCKS 2 BONKS · CATCHES LIGHTNING',mitt:'CATCHES UP TO 3 PIECES OF JUNK · # TO THROW',magnet:'CATCHES METAL JUNK NEAR YOU · # TO FIRE IT BACK',paddle:'12 SECONDS · # TO SWOT',snail:'EVERYTHING SLOWS DOWN',kit:'HEALS ALL YOUR BONKS',ivy:'# TO LAUNCH · GRUMBLE GETS ITCHY',porcu:'# TO POP · QUILL STORM!',beans:'TODD GOES GIANT · # TO SMASH',lmu:'# TO LIGHT \'EM UP!'};
 const HAND={pie:1,banana:1,shoe:1,gum:1,jello:1,bun:1,zooka:1,mitt:1,magnet:1,paddle:1,ivy:1,porcu:1,beans:1,lmu:1};
-const SUPER={beam:{price:40000,tier:'beam',label:'Heavenly',desc:'Booster to the rescue!'},ivy:{price:5000,tier:'effective',label:'Effective',desc:'The itchiest threads in town!'},
-  porcu:{price:15000,tier:'omghost',label:'Really Effective',desc:'Ouch is right!'},
-  beans:{price:100000,tier:'unbearable',label:'Really Really Effective',desc:"They're good for your heart!"}};
+const SUPER={beam:{price:10000,tier:'beam',label:'Heavenly',desc:'Booster to the rescue!'},ivy:{price:2500,tier:'effective',label:'Effective',desc:'The itchiest threads in town!'},
+  porcu:{price:5000,tier:'omghost',label:'Really Effective',desc:'Ouch is right!'},
+  beans:{price:15000,tier:'unbearable',label:'Really Really Effective',desc:"They're good for your heart!"}};
 const SUPER_BASE={effective:.45,omghost:.7,beam:.85,unbearable:1.1};
 /* what each store super deals in one go, as a share of Grumble's full health (GRUMBLEMAX takes half): blanket < porcu < beam < beans */
 const SHIT={ivy:15,porcu:22,beam:30,beans:40};   /* what each super deals in one go: blanket < porcu < beam < beans */
@@ -920,7 +920,11 @@ function MD(){try{if(JUMP||FXTEST||WSEQ||TEST)return MODES.golden}catch(e){}retu
 function modeKey(){try{if(JUMP||FXTEST||WSEQ||TEST)return 'golden'}catch(e){}return MODES[RMODE]?RMODE:'golden'}
 function charcoalOpen(){return !!store('bonkd-charcoal')||!!(prof&&prof.charcoal)}
 function isCleared(){if(JUMP||FXTEST||WSEQ)return false; /* v63: tester runs always play like a first run (chapters, no free juice) */ return !!store('bonkd-cleared')||!!(wallet.cleared&&wallet.cleared())}
-const LIFE_PRICE=2500,LIFE_DAY_MAX=10,BASE_LIVES=3,NIB_MAX=25;
+/* life price follows the game's mode (user, Dec 18): Lightly Toasted 1,000, Golden Brown 1,500, Burnt and Charcoal 2,000; tournaments 2,000 unless the tournament sets its own. At the menu: the saved game's mode, else the last mode picked. */
+const LIFE_COST={toasted:1000,golden:1500,burnt:2000,charcoal:2000,tour:2000};
+function lifeMode(){let m=modeKey();try{if(state==='menu'){const sv=curSave();if(sv&&MODES[sv.mode])m=sv.mode}}catch(e){}return m}
+function lifePrice(){return LIFE_COST[lifeMode()]||1500}
+const LIFE_DAY_MAX=10,BASE_LIVES=3,NIB_MAX=25;
 let nibbles=0,lumps=0,shownLives=-1;
 /* daily lives: everyone gets BASE_LIVES (+1 per Nibble held) per day, shared by every run that day. The day turns over at
    midnight GMT. When they're gone you're out until then, unless you use lives you bought with waffles. */
@@ -1034,12 +1038,12 @@ let headURL='';
 function toddHead(){if(headURL||!SPR.todd_head)return headURL;headURL=SPR.todd_head.img.src;
   for(const id of['livesImg','contImg'])$(id).src=headURL;return headURL}
 function renderLives(){toddHead();const n=livesLeft();if(n!==shownLives){shownLives=n;$('livesN').textContent=n}}
-function afterKO(){if(REPLAY){replayKO();return}const canBuy=wallet.lifeToday&&wallet.lifeToday()<LIFE_DAY_MAX&&wallet.bal()>=LIFE_PRICE;if(livesLeft()>0||canBuy)showCont();else showOver()}
+function afterKO(){if(REPLAY){replayKO();return}const canBuy=wallet.lifeToday&&wallet.lifeToday()<LIFE_DAY_MAX&&wallet.bal()>=lifePrice();if(livesLeft()>0||canBuy)showCont();else showOver()}
 function showCont(){state='cont';$('contMsg').hidden=true;$('cont').hidden=false;renderCont();track('cont_offer',{n:livesLeft()})}
 function renderCont(){toddHead();const n=livesLeft(),left=LIFE_DAY_MAX-(wallet.lifeToday?wallet.lifeToday():0),b=$('contBuy');
   $('contN').textContent=n;$('contBtn').hidden=n<1;
-  b.textContent=left<1?'Bought 10 today':'Buy a life · '+LIFE_PRICE.toLocaleString();if(left>=1)b.append(wafImg());b.disabled=left<1||wallet.bal()<LIFE_PRICE;
-  $('contNote').textContent=n>0?'Use a life to keep going?':left<1?"No lives left, and you've bought your 10 for today.":wallet.bal()<LIFE_PRICE?'No lives left.':'No lives left. Buy one with waffles? It lasts until the daily reset ('+resetWords().at+').'}
+  b.textContent=left<1?'Bought 10 today':'Buy a life · '+lifePrice().toLocaleString();if(left>=1)b.append(wafImg());b.disabled=left<1||wallet.bal()<lifePrice();
+  $('contNote').textContent=n>0?'Use a life to keep going?':left<1?"No lives left, and you've bought your 10 for today.":wallet.bal()<lifePrice()?'No lives left.':'No lives left. Buy one with waffles? It lasts until the daily reset ('+resetWords().at+').'}
 async function useLife(){if(state!=='cont')return;
   if(JUMP){}else if(freeLeft()>0)spendDaily();else{const r=await wallet.useLife();if(!r||!r.ok){$('contMsg').textContent="Couldn't use a life. Try again.";$('contMsg').hidden=false;renderCont();return}}
   track('continue',{n:livesLeft()});$('cont').hidden=true;
@@ -1050,14 +1054,14 @@ function showOutOfLives(){track('out_of_lives',{});$('olMsg').hidden=true;$('out
 function hideOut(){$('outLives').hidden=true;clearInterval(olTimer)}
 function renderOut(){const ms=msToReset(),h=Math.floor(ms/36e5),m=Math.floor(ms%36e5/6e4),sec=Math.floor(ms%6e4/1e3),p=n=>String(n).padStart(2,'0');
   $('olClock').textContent=p(h)+':'+p(m)+':'+p(sec);const have=livesLeft()>0;$('olPlay').hidden=!have;
-  const left=LIFE_DAY_MAX-(wallet.lifeToday?wallet.lifeToday():0),b=$('olBuy');b.textContent=left<1?'Bought 10 today':'Buy a life · '+LIFE_PRICE.toLocaleString();if(left>=1)b.append(wafImg());b.disabled=left<1||wallet.bal()<LIFE_PRICE;b.hidden=have;
+  const left=LIFE_DAY_MAX-(wallet.lifeToday?wallet.lifeToday():0),b=$('olBuy');b.textContent=left<1?'Bought 10 today':'Buy a life · '+lifePrice().toLocaleString();if(left>=1)b.append(wafImg());b.disabled=left<1||wallet.bal()<lifePrice();b.hidden=have;
   $('olNote').textContent=have?"You've got a life. Let's go!":'Your lives refill at the daily reset ('+resetWords().at+' your time). Bought lives expire then too. Back in:'}
 async function buyLifeOut(){const r=await wallet.buyLife(),m=$('olMsg');
-  if(r&&r.ok){track('buy_life',{n:LIFE_PRICE});m.textContent='Got a life!';snd('lifeUp')||sfx.power()}
+  if(r&&r.ok){track('buy_life',{n:lifePrice()});m.textContent='Got a life!';snd('lifeUp')||sfx.power()}
   else m.textContent=r&&r.reason==='limit'?"You've bought 10 lives today. More tomorrow!":r&&r.reason==='not_enough'?"You don't have enough waffles.":"Couldn't reach the store. Try again.";
   m.hidden=false;shownLives=-1;renderOut()}
 async function buyLife(){const r=await wallet.buyLife(),m=$('contMsg');
-  if(r&&r.ok){track('buy_life',{n:LIFE_PRICE});m.textContent='Got a life!';snd('lifeUp')||sfx.power()}
+  if(r&&r.ok){track('buy_life',{n:lifePrice()});m.textContent='Got a life!';snd('lifeUp')||sfx.power()}
   else m.textContent=r&&r.reason==='limit'?"You've bought 10 lives today. More tomorrow!":r&&r.reason==='not_enough'?"You don't have enough waffles.":"Couldn't reach the store. Try again.";
   m.hidden=false;shownLives=-1;renderLives();renderCont()}
 /* v78 economy reset (user, Dec 5): with the move to the Nibble This leaderboards every wallet starts again at 0, once per device.
@@ -1070,7 +1074,7 @@ let wallet={
   bal(){return Math.max(0,store('bonkd-waffles')+store('bonkd-bonus')-store('bonkd-spent'))},
   owned(){try{return new Set(JSON.parse(localStorage.getItem('bonkd-owned')||'[]'))}catch(e){return new Set()}},
   lives(){return localLivesDay()===utcDay()?store('bonkd-lives'):0},lifeToday(){return lifeBuys().length},lifeNext(){return Date.now()+msToReset()},
-  async buyLife(){const b=lifeBuys();if(b.length>=LIFE_DAY_MAX)return{ok:false,reason:'limit'};if(this.bal()<LIFE_PRICE)return{ok:false,reason:'not_enough'};store('bonkd-spent',store('bonkd-spent')+LIFE_PRICE);store('bonkd-lives',this.lives()+1);try{localStorage.setItem('bonkd-livesday',utcDay())}catch(e){}b.push(Date.now());try{localStorage.setItem('bonkd-lifebuys',JSON.stringify(b))}catch(e){};return{ok:true}},
+  async buyLife(){const b=lifeBuys();if(b.length>=LIFE_DAY_MAX)return{ok:false,reason:'limit'};if(this.bal()<lifePrice())return{ok:false,reason:'not_enough'};store('bonkd-spent',store('bonkd-spent')+lifePrice());store('bonkd-lives',this.lives()+1);try{localStorage.setItem('bonkd-livesday',utcDay())}catch(e){}b.push(Date.now());try{localStorage.setItem('bonkd-lifebuys',JSON.stringify(b))}catch(e){};return{ok:true}},
   async useLife(){const n=this.lives();if(n<1)return{ok:false,reason:'none'};store('bonkd-lives',n-1);return{ok:true}},
   async buy(k){const p=SUPER[k].price,o=this.owned();if(o.has(k))return{ok:true};if(this.bal()<p)return{ok:false,reason:'not_enough'};store('bonkd-spent',store('bonkd-spent')+p);o.add(k);try{localStorage.setItem('bonkd-owned',JSON.stringify([...o]))}catch(e){};return{ok:true}}
 };
@@ -2695,7 +2699,7 @@ function renderStore(){
     p.textContent='Keep going after you get BONKD.';const p2=document.createElement('span');p2.className='st-left';p2.textContent=Math.max(0,left)+' of '+LIFE_DAY_MAX+' left to buy today.';const rw=resetWords(),p3=document.createElement('span');p3.className='st-left';p3.textContent=(have?'You have '+have+'. ':'')+'They expire at the daily reset: '+rw.at+' (in '+rw.in+').';p.append(p2,p3);mid.append(nm,p);
     const b=document.createElement('button');b.type='button';b.className='btn small buy';
     if(left<1){b.disabled=true;b.classList.add('done');b.dataset.next=wallet.lifeNext?wallet.lifeNext():0;lifeTick(b)}
-    else if(stConfirm==='life'){b.textContent='Buy for '+LIFE_PRICE.toLocaleString()+'?';b.classList.add('red')}else{b.textContent=LIFE_PRICE.toLocaleString();b.append(wafImg())}
+    else if(stConfirm==='life'){b.textContent='Buy for '+lifePrice().toLocaleString()+'?';b.classList.add('red')}else{b.textContent=lifePrice().toLocaleString();b.append(wafImg())}
     b.onclick=storeLife;row.append(img,mid,b);box.append(row)}
   for(const k of['ivy','porcu','beam','beans']){const it=SUPER[k];
     const row=document.createElement('div');row.className='st-item';
@@ -2721,10 +2725,10 @@ function showNoWaffles(k){track('no_waffles',{k});const need=k&&SUPER[k]?Math.ma
   $('noTxt').textContent=need?"You don't have enough waffles for the "+PW[k].name+". You need "+need.toLocaleString()+" more. Wanna buy some?":"You don't have enough waffles. Wanna buy some?";$('stNo').hidden=false}
 function buyWaffles(){track('buy_waffles_tap');$('stNo').hidden=true;const m=$('stMsg');m.textContent='Waffle packs are coming soon! Until then, bonk Grumble to earn more.';m.hidden=false}
 async function storeLife(){const m=$('stMsg');
-  if(wallet.bal()<LIFE_PRICE){stConfirm=null;renderStore();track('no_waffles',{k:'life'});$('noTxt').textContent="You don't have enough waffles for an Extra Life. You need "+(LIFE_PRICE-wallet.bal()).toLocaleString()+" more. Wanna buy some?";$('stNo').hidden=false;return}
+  if(wallet.bal()<lifePrice()){stConfirm=null;renderStore();track('no_waffles',{k:'life'});$('noTxt').textContent="You don't have enough waffles for an Extra Life. You need "+(lifePrice()-wallet.bal()).toLocaleString()+" more. Wanna buy some?";$('stNo').hidden=false;return}
   if(stConfirm!=='life'){stConfirm='life';renderStore();return}
   stConfirm=null;const r=await wallet.buyLife();
-  if(r&&r.ok){track('buy_life',{n:LIFE_PRICE});m.textContent='Got it! That life is saved for when you need it.';snd('lifeUp')||sfx.power()}
+  if(r&&r.ok){track('buy_life',{n:lifePrice()});m.textContent='Got it! That life is saved for when you need it.';snd('lifeUp')||sfx.power()}
   else m.textContent=r&&r.reason==='limit'?"You've bought 10 lives today. More tomorrow!":r&&r.reason==='not_enough'?"You don't have enough waffles.":"Couldn't reach the store. Try again.";
   m.hidden=false;shownLives=-1;renderStore()}
 async function buyItem(k){
@@ -2967,7 +2971,7 @@ async function loadTop(){
         /* daily lives are also counted on the server (life_days), so clearing the browser doesn't hand out fresh ones */
         dayUsed(){return dayInfo&&dayInfo.day===utcDay()?+dayInfo.used||0:0},
         spendDay(allow){SB.rpc('use_daily_life',{p_allow:allow}).then(({data})=>{if(data&&data.day)dayInfo=data}).catch(()=>{})},
-        async buyLife(){try{const {data,error}=await SB.rpc('buy_life');if(error)throw error;if(data.wallet!==undefined)prof.wallet=data.wallet;if(data.lives!==undefined)prof.lives=data.lives;if(data.today!==undefined)prof.lives_today=data.today;if(data.next!==undefined)prof.lives_next=data.next;return data}catch(e){return{ok:false,reason:'offline'}}},
+        async buyLife(){try{const {data,error}=await SB.rpc('buy_life',{p_mode:lifeMode()});if(error)throw error;if(data.wallet!==undefined)prof.wallet=data.wallet;if(data.lives!==undefined)prof.lives=data.lives;if(data.today!==undefined)prof.lives_today=data.today;if(data.next!==undefined)prof.lives_next=data.next;return data}catch(e){return{ok:false,reason:'offline'}}},
         async useLife(){try{const {data,error}=await SB.rpc('use_life');if(error)throw error;if(data.lives!==undefined)prof.lives=data.lives;return data}catch(e){return{ok:false,reason:'offline'}}},
         async buy(k){try{const {data,error}=await SB.rpc('buy_item',{p_item:k});if(error)throw error;if(data.ok){prof.wallet=data.wallet;prof.owned=data.owned}return data}catch(e){return{ok:false,reason:'offline'}}}};
       if(store('bonkd-cleared')&&prof.id&&!prof.cleared)wallet.markCleared();

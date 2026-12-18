@@ -10,3 +10,6 @@
 - Entering (user, Nov 30): a tournament is its own separate thing. A player ENTERS it and plays tournament runs; their normal runs keep all their perks and supers.
 - Tournament waffles (user): they count only toward winning that tournament. By default they do NOT go to the regular waffle total, wallet or all-time leaderboard (the user may decide otherwise per tournament: a "game time decision"). Prizes are paid when it ends, then normal play resumes.
 - To build: a rules jsonb column on tournaments (e.g. {"hard":false,"perks":false,"supers":false,"waffles_count":false}, basic = all false), returned by tournament_board; a tournament run mode in the game (Enter tournament) that applies the rules and banks its waffles to a separate tournament_runs table (not waffle_runs / waffle_board); tournament_board ranks tournament_runs; a prize payout step at the end. hardMode() should check "this is a tournament run" instead of tour.live once the run mode exists.
+
+## Lives in tournaments (user, Dec 18)
+- Extra lives cost 2,000 waffles in every tournament unless that tournament sets its own price (LIFE_COST.tour in the game, buy_life p_mode 'tour' on the server).
