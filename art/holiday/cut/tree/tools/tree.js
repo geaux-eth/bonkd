@@ -44,7 +44,9 @@ function treeBarrel(key,b,P){const w=b.weapon,hb=T2HOLE[key],M=SPR['m_'+key];if(
 /* firing: the tree leaves the barrel aimed once at where Grumble will be, then flies straight (v60), tip first */
 function fireTree(){const w=bear.weapon;if(!w||w.type!=='tree'||!(w.load>=1)||!(w.ammo>0))return;
   const m=muzzlePos()||headPos(),f=bear.faceS||bear.face||1;
-  shots.push({kind:'tree',x:m.x+f*14*S,y:m.y-4*S,vx:f*1500*S,vy:-150*S,dmg:3.5,speed:1900,rot:0,left:1,cool:0,t0:now,f});
+  /* user rule: no aiming at Grumble. The tree leaves along the barrel, the way Todd is pointing it, and flies straight */
+  const key=todd2Key(bear,Math.min(1,Math.abs(bear.vx)/250)),hb=T2HOLE[key]||T2HOLE.h_tree,a=hb[4]||-.25,v=1700*S;
+  shots.push({kind:'tree',x:m.x+f*Math.cos(a)*14*S,y:m.y+Math.sin(a)*14*S,vx:f*Math.cos(a)*v,vy:Math.sin(a)*v,aimed:1,dmg:3.5,speed:1700,rot:0,left:1,cool:0,t0:now,f});
   bear.kick=.16;w.ammo--;w.load=0;w.lt=0;w.jt=now;snd('treeFire');shake=Math.max(shake,.25);hitImpact(.03,.25);
   pop(['FWOOMP!','HO HO HO!','TIMBER!'][Math.floor(Math.random()*3)],m.x,m.y-40*S,'#ffffff',30,.6);
   if(w.ammo<=0)bear.weapon=null}
