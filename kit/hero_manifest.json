@@ -4,9 +4,9 @@
  "rules_link": "kit/NIBBLE_HERO_PLAN.md",
  "spec_block": "Locked per hero, pasted verbatim into every prompt: species, colors, outfit, head-to-body ratio, facing right 3/4, near arm in front, thick black outline, flat colors with one darker shade, plain white background. Sheets: 6 frames, 2 rows of 3, same size and baseline in every cell.",
  "counts": {
-  "slots": 51,
-  "generations": 50,
-  "with_30pct_retries": 65
+  "slots": 52,
+  "generations": 51,
+  "with_30pct_retries": 66
  },
  "slots": [
   {
@@ -929,6 +929,26 @@
     "barrel_hole",
     "barrel_angle",
     "muzzle"
+   ],
+   "tier": "seasonal"
+  },
+  {
+   "id": "kneel_milk",
+   "kind": "sheet6",
+   "generations": 1,
+   "frames": 6,
+   "pose": "6-frame sheet: kneels and sets a plate of Christmas cookies and a glass of milk on the ground, then stands back up",
+   "used_for": "MILK & COOKIES super lead-in (seasonal store super)",
+   "held_item": "milk",
+   "refs": [
+    "hero_full",
+    "item:milk"
+   ],
+   "anchors": [
+    "feet",
+    "crown",
+    "eyes",
+    "plate"
    ],
    "tier": "seasonal"
   }
