@@ -924,6 +924,9 @@ function isCleared(){if(JUMP||FXTEST||WSEQ)return false; /* v63: tester runs alw
 const LIFE_COST={toasted:1000,golden:1500,burnt:2000,charcoal:2000,tour:2000};
 function lifeMode(){let m=modeKey();try{if(state==='menu'){const sv=curSave();if(sv&&MODES[sv.mode])m=sv.mode}}catch(e){}return m}
 function lifePrice(){return LIFE_COST[lifeMode()]||1500}
+/* bought lives only work in the mode they were bought in (user, Dec 18) */
+function lifeModeName(){const m=lifeMode();return m==='tour'?'tournament':(MODES[m]?MODES[m].t:'Golden Brown')}
+function livesM(){try{return JSON.parse(localStorage.getItem('bonkd-livesm')||'{}')||{}}catch(e){return{}}}
 const LIFE_DAY_MAX=10,BASE_LIVES=3,NIB_MAX=25;
 let nibbles=0,lumps=0,shownLives=-1;
 /* daily lives: everyone gets BASE_LIVES (+1 per Nibble held) per day, shared by every run that day. The day turns over at
@@ -1073,9 +1076,9 @@ try{if(localStorage.getItem('bonkd-econ')!=='2'){['bonkd-waffles','bonkd-bonus',
 let wallet={
   bal(){return Math.max(0,store('bonkd-waffles')+store('bonkd-bonus')-store('bonkd-spent'))},
   owned(){try{return new Set(JSON.parse(localStorage.getItem('bonkd-owned')||'[]'))}catch(e){return new Set()}},
-  lives(){return localLivesDay()===utcDay()?store('bonkd-lives'):0},lifeToday(){return lifeBuys().length},lifeNext(){return Date.now()+msToReset()},
-  async buyLife(){const b=lifeBuys();if(b.length>=LIFE_DAY_MAX)return{ok:false,reason:'limit'};if(this.bal()<lifePrice())return{ok:false,reason:'not_enough'};store('bonkd-spent',store('bonkd-spent')+lifePrice());store('bonkd-lives',this.lives()+1);try{localStorage.setItem('bonkd-livesday',utcDay())}catch(e){}b.push(Date.now());try{localStorage.setItem('bonkd-lifebuys',JSON.stringify(b))}catch(e){};return{ok:true}},
-  async useLife(){const n=this.lives();if(n<1)return{ok:false,reason:'none'};store('bonkd-lives',n-1);return{ok:true}},
+  lives(){return localLivesDay()===utcDay()?(+livesM()[lifeMode()]||0):0},lifeToday(){return lifeBuys().length},lifeNext(){return Date.now()+msToReset()},
+  async buyLife(){const b=lifeBuys();if(b.length>=LIFE_DAY_MAX)return{ok:false,reason:'limit'};if(this.bal()<lifePrice())return{ok:false,reason:'not_enough'};store('bonkd-spent',store('bonkd-spent')+lifePrice());{const lm=localLivesDay()===utcDay()?livesM():{},k=lifeMode();lm[k]=(+lm[k]||0)+1;try{localStorage.setItem('bonkd-livesm',JSON.stringify(lm))}catch(e){}store('bonkd-lives',Object.values(lm).reduce((a,b)=>a+(+b||0),0))}try{localStorage.setItem('bonkd-livesday',utcDay())}catch(e){}b.push(Date.now());try{localStorage.setItem('bonkd-lifebuys',JSON.stringify(b))}catch(e){};return{ok:true}},
+  async useLife(){const n=this.lives();if(n<1)return{ok:false,reason:'none'};const lm=livesM();lm[lifeMode()]=n-1;try{localStorage.setItem('bonkd-livesm',JSON.stringify(lm))}catch(e){}store('bonkd-lives',Math.max(0,store('bonkd-lives')-1));return{ok:true}},
   async buy(k){const p=SUPER[k].price,o=this.owned();if(o.has(k))return{ok:true};if(this.bal()<p)return{ok:false,reason:'not_enough'};store('bonkd-spent',store('bonkd-spent')+p);o.add(k);try{localStorage.setItem('bonkd-owned',JSON.stringify([...o]))}catch(e){};return{ok:true}}
 };
 const PONG=['PING!','PONG!'];
@@ -2696,7 +2699,7 @@ function renderStore(){
   {const box=$('stLife');box.textContent='';const row=document.createElement('div');row.className='st-item';const img=document.createElement('img');img.alt='';img.src=toddHead();img.style.borderRadius='50%';
     const mid=document.createElement('div');const nm=document.createElement('div');nm.className='nm';nm.textContent='EXTRA LIFE';const p=document.createElement('p');
     const left=LIFE_DAY_MAX-(wallet.lifeToday?wallet.lifeToday():0),have=wallet.lives?wallet.lives():0;
-    p.textContent='Keep going after you get BONKD.';const p2=document.createElement('span');p2.className='st-left';p2.textContent=Math.max(0,left)+' of '+LIFE_DAY_MAX+' left to buy today.';const rw=resetWords(),p3=document.createElement('span');p3.className='st-left';p3.textContent=(have?'You have '+have+'. ':'')+'They expire at the daily reset: '+rw.at+' (in '+rw.in+').';p.append(p2,p3);mid.append(nm,p);
+    p.textContent='Keep going after you get BONKD. Only in '+lifeModeName()+' games.';const p2=document.createElement('span');p2.className='st-left';p2.textContent=Math.max(0,left)+' of '+LIFE_DAY_MAX+' left to buy today.';const rw=resetWords(),p3=document.createElement('span');p3.className='st-left';p3.textContent=(have?'You have '+have+'. ':'')+'They expire at the daily reset: '+rw.at+' (in '+rw.in+').';p.append(p2,p3);mid.append(nm,p);
     const b=document.createElement('button');b.type='button';b.className='btn small buy';
     if(left<1){b.disabled=true;b.classList.add('done');b.dataset.next=wallet.lifeNext?wallet.lifeNext():0;lifeTick(b)}
     else if(stConfirm==='life'){b.textContent='Buy for '+lifePrice().toLocaleString()+'?';b.classList.add('red')}else{b.textContent=lifePrice().toLocaleString();b.append(wafImg())}
@@ -2967,12 +2970,12 @@ async function loadTop(){
       await loadMe(); await loadTop(); try{onProfileReady()}catch(e){} try{ntLink()}catch(e){}
       wallet={bal(){return Math.max(0,+prof.wallet||0)},owned(){return new Set(prof.owned||[])},
         cleared(){return !!prof.cleared},async markCleared(m){if(prof.cleared&&!(m==='burnt'||m==='charcoal'))return;prof.cleared=true;if(m==='burnt'||m==='charcoal')prof.charcoal=true;try{await SB.rpc('mark_cleared',{p_mode:m||'golden'})}catch(e){}},
-        lives(){return +prof.lives||0},lifeToday(){return +prof.lives_today||0},lifeNext(){return prof.lives_next?Date.parse(prof.lives_next):0},
+        lives(){return prof.lives_m?(+prof.lives_m[lifeMode()]||0):(+prof.lives||0)},lifeToday(){return +prof.lives_today||0},lifeNext(){return prof.lives_next?Date.parse(prof.lives_next):0},
         /* daily lives are also counted on the server (life_days), so clearing the browser doesn't hand out fresh ones */
         dayUsed(){return dayInfo&&dayInfo.day===utcDay()?+dayInfo.used||0:0},
         spendDay(allow){SB.rpc('use_daily_life',{p_allow:allow}).then(({data})=>{if(data&&data.day)dayInfo=data}).catch(()=>{})},
-        async buyLife(){try{const {data,error}=await SB.rpc('buy_life',{p_mode:lifeMode()});if(error)throw error;if(data.wallet!==undefined)prof.wallet=data.wallet;if(data.lives!==undefined)prof.lives=data.lives;if(data.today!==undefined)prof.lives_today=data.today;if(data.next!==undefined)prof.lives_next=data.next;return data}catch(e){return{ok:false,reason:'offline'}}},
-        async useLife(){try{const {data,error}=await SB.rpc('use_life');if(error)throw error;if(data.lives!==undefined)prof.lives=data.lives;return data}catch(e){return{ok:false,reason:'offline'}}},
+        async buyLife(){try{const {data,error}=await SB.rpc('buy_life',{p_mode:lifeMode()});if(error)throw error;if(data.wallet!==undefined)prof.wallet=data.wallet;if(data.lives!==undefined)prof.lives=data.lives;if(data.lives_m!==undefined)prof.lives_m=data.lives_m;if(data.today!==undefined)prof.lives_today=data.today;if(data.next!==undefined)prof.lives_next=data.next;return data}catch(e){return{ok:false,reason:'offline'}}},
+        async useLife(){try{const {data,error}=await SB.rpc('use_life',{p_mode:lifeMode()});if(error)throw error;if(data.lives!==undefined)prof.lives=data.lives;if(data.lives_m!==undefined)prof.lives_m=data.lives_m;return data}catch(e){return{ok:false,reason:'offline'}}},
         async buy(k){try{const {data,error}=await SB.rpc('buy_item',{p_item:k});if(error)throw error;if(data.ok){prof.wallet=data.wallet;prof.owned=data.owned}return data}catch(e){return{ok:false,reason:'offline'}}}};
       if(store('bonkd-cleared')&&prof.id&&!prof.cleared)wallet.markCleared();
       legendInfo=()=>({list:legendRows.map(r=>({key:r.legend,name:r.legend_name||'Legend',title:r.title})),owned:new Set(prof.legends||[])});
