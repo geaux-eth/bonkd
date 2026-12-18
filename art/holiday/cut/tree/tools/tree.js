@@ -44,11 +44,11 @@ function treeBarrel(key,b,P){const w=b.weapon,hb=T2HOLE[key],M=SPR['m_'+key];if(
 /* firing: the tree leaves the barrel aimed once at where Grumble will be, then flies straight (v60), tip first */
 function fireTree(){const w=bear.weapon;if(!w||w.type!=='tree'||!(w.load>=1)||!(w.ammo>0))return;
   const m=muzzlePos()||headPos(),f=bear.faceS||bear.face||1;
-  /* user rule: no aiming at Grumble. The tree leaves along the barrel, the way Todd is pointing it, and flies straight */
-  const key=todd2Key(bear,Math.min(1,Math.abs(bear.vx)/250)),hb=T2HOLE[key]||T2HOLE.h_tree,a=hb[4]||-.25,v=1700*S;
-  shots.push({kind:'tree',x:m.x+f*Math.cos(a)*14*S,y:m.y+Math.sin(a)*14*S,vx:f*Math.cos(a)*v,vy:Math.sin(a)*v,aimed:1,dmg:3.5,speed:1700,rot:0,left:1,cool:0,t0:now,f});
+  /* like every other weapon (the Barn-zooka's path): aimed ONCE at launch where Grumble will be, then straight; never steers */
+  const sp=1800*S,sx=m.x+f*14*S,sy=m.y-4*S,la=leadAim(sx,sy,ghost.x,ghost.y+ghost.yOff,sp),n=5-w.ammo;
+  shots.push({kind:'tree',x:sx,y:sy,vx:la[0],vy:la[1],aimed:1,dmg:3.5,speed:1800,rot:0,left:1,cool:0,t0:now,f});
   bear.kick=.16;w.ammo--;w.load=0;w.lt=0;w.jt=now;snd('treeFire');shake=Math.max(shake,.25);hitImpact(.03,.25);
-  pop(['FWOOMP!','HO HO HO!','TIMBER!'][Math.floor(Math.random()*3)],m.x,m.y-40*S,'#ffffff',30,.6);
+  pop(['MERRY','CHRISTMAS','YA','FILTHY','GHOST'][Math.max(0,Math.min(4,n))],m.x,m.y-40*S,'#ffffff',34,.8); /* user: one word per tree, in order */
   if(w.ammo<=0)bear.weapon=null}
 /* lock and load: a beat after each shot the next tree slides out of the crate and settles (ka-chunk), ornaments jiggling */
 function treeTick(w,dt){if(w.load>=1||!(w.ammo>0))return;w.lt=(w.lt||0)+dt;if(w.lt<.3)return;w.load=Math.min(1,w.load+dt/.22);if(w.load>=1){w.jt=now;snd('treeLoad')}}
