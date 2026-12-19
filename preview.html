@@ -1440,7 +1440,7 @@ function applyInput(){const k=INPUT==='keys';document.body.classList.toggle('key
 function setInput(m){if(m!==INPUT){INPUT=m;applyInput()}}
 applyInput();
 document.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')setInput('touch')},true);
-const canMove=()=>!paused&&(state==='play'||state==='levelup'||state==='clear')&&!lmuLock();
+const canMove=()=>!paused&&(state==='play'||state==='levelup'||state==='clear')&&!lmuLock()&&!(typeof milkLock==='function'&&milkLock());
 /* drag anywhere moves Todd; the red badge only shows the weapon and ammo */
 cv.addEventListener('pointerdown',e=>{e.preventDefault();audio();const p=toStage(e);
   if(state==='story'){skipStory();return}
@@ -2131,6 +2131,7 @@ function updLmu(dt){lmuSndT=Math.max(0,lmuSndT-dt);const w=bear.weapon;
   lmuFlash=Math.max(0,lmuFlash-dt*12);
   if(w&&w.type==='lmu'&&w.go&&state==='play'&&!bear.ko){w.go=0;faceTo(ghost.x);bear.faceS=bear.face;lmuRip(w)}
   if(lmuLock()&&state==='play'){bear.tx=bear.x;bear.vx=0;if(!ghost.ko){faceTo(ghost.x);bear.faceS=bear.face}}
+  if(milkLock()&&state==='play'){bear.tx=bear.x;bear.vx=0;bear.face=bear.faceS=milkFace} /* Milk & Cookies: Todd sets the plate down and stays put, facing the same way, until the super is over */
   if(w&&w.type==='lmu'&&w.done&&!(superBG&&superBG.k==='lmu'&&!superBG.ended&&superBG.t<superBG.life)){if(bear.weapon===w)bear.weapon=null}
   if(w&&w.type==='lmu'&&w.rip>0){if(state!=='play'||bear.ko){w.rip=0;lmuStop()}
     else{w.t+=dt;w.rip-=dt;shake=Math.max(shake,.12);
@@ -2397,6 +2398,7 @@ function update(dt){
     /* v72: one top speed for every input (user: phones were far easier; a flick used to move Todd across the screen instantly) */
     const cap=state==='play'||state==='levelup'||state==='clear';   /* v79: also while a super plays (obts: on phones the finger raced ahead during the super, then Todd shot across the screen) */
     const tq=INPUT==='touch'?1.7:1;if(cap){const lead=90*S*tq;bear.tx=clamp(bear.tx,bear.x-lead,bear.x+lead)}
+    if(typeof milkLock==='function'&&milkLock()&&state==='play')bear.tx=bear.x;
     let nx=bear.x+(bear.tx-bear.x)*Math.min(1,dt*12);
     if(cap){const mx=KEYSPD*S*dt*tq;nx=bear.x+clamp(nx-bear.x,-mx,mx)}
     bear.vx=(nx-bear.x)/Math.max(dt,1e-3); bear.x=nx;
@@ -3926,9 +3928,10 @@ loadSprite('x_milk','data:image/webp;base64,UklGRhYkAABXRUJQVlA4WAoAAAAQAAAApQAA
    and 8 reindeer charge Grumble from every side, one hit each, the 8th the big last hit (50 damage in all). */
 const milkSale=()=>Date.now()<TREE_TIL;
 const MILK_T={kneel:1.5,huh:1.4,sleigh:1.9,sup:4.4},MILK_PLATE=[273.5, 453.0, 109.0];
-let milkSeq=null,milkPlate=null,milkSky=null,milkDeer=[],milkBig=null;
+let milkSeq=null,milkPlate=null,milkSky=null,milkDeer=[],milkBig=null,milkFace=1;
+const milkLock=()=>!!milkSeq||!!(superBG&&superBG.k==='milk'&&!superBG.ended&&superBG.t<superBG.life);
 function startMilk(){faceTo(ghost.x);bear.faceS=bear.face;bear.weapon=null;bear.jello=null;bear.tx=bear.x;
-  for(const it of items)fxPlay('spark',it.x,it.y,.9,0,1);items=[];strike=null;milkSeq={t:0,f:bear.face||1};milkPlate=null}
+  for(const it of items)fxPlay('spark',it.x,it.y,.9,0,1);items=[];strike=null;milkFace=bear.face||1;milkSeq={t:0,f:milkFace};milkPlate=null}
 function milkUpdate(dt){
   if(milkSky){milkSky.t+=dt;if(milkSky.t>milkSky.d)milkSky=null}
   if(ghost.huhT>0)ghost.huhT-=dt;
@@ -3939,7 +3942,7 @@ function milkUpdate(dt){
   if(!m.pl&&m.t>=MILK_T.kneel){m.pl=1;const P=todd2Place('kneel_5'),f=m.f;milkPlate={x:bear.x+(P.x0+MILK_PLATE[0]*P.k)*S*f,y:GY+4*S+(P.y0+MILK_PLATE[1]*P.k)*S,w:MILK_PLATE[2]*P.k}}
   if(!m.huh&&m.t>=MILK_T.huh){m.huh=1;ghost.huhT=1.7;pop('HUH?',ghost.x,ghost.y+ghost.yOff-96*GK*S,'#9cffb0',46,1.4,true)}
   if(!m.bell&&m.t>=MILK_T.sleigh){m.bell=1;snd('sleighPass',.9);if(!bossMode&&SPR.slf_0)milkSky={t:0,d:2.9}}
-  if(m.t>=MILK_T.sup){milkSeq=null;milkDeer=[];startSuper('milk',SPR.x_milk,'milk')}}
+  if(m.t>=MILK_T.sup){milkSeq=null;milkDeer=[];if(milkPlate)fxPlay('spark',milkPlate.x,milkPlate.y-20*S,1,0,1);milkPlate=null;startSuper('milk',SPR.x_milk,'milk')}} /* the plate goes when the super starts (the milk & cookies fly across the band instead) */
 function milkKneelKey(){const m=milkSeq;if(!m||!SPR.c_todd_kneel_0||m.t>MILK_T.kneel+.25)return null;return 'kneel_'+Math.min(5,Math.floor(m.t/MILK_T.kneel*6))}
 function drawMilkPlate(){const p=milkPlate,A=SPR.x_milk;if(!p||!A)return;const w=p.w/.82*S,h=w/A.r;ctx.drawImage(A.img,p.x-w*.6,p.y-h*.98,w,h)}
 /* the little dark sleigh team crossing the level's sky (no glowing red nose anywhere) */

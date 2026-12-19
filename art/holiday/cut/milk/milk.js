@@ -4,9 +4,10 @@
    and 8 reindeer charge Grumble from every side, one hit each, the 8th the big last hit (50 damage in all). */
 const milkSale=()=>Date.now()<TREE_TIL;
 const MILK_T={kneel:1.5,huh:1.4,sleigh:1.9,sup:4.4},MILK_PLATE=__PLATE__;
-let milkSeq=null,milkPlate=null,milkSky=null,milkDeer=[],milkBig=null;
+let milkSeq=null,milkPlate=null,milkSky=null,milkDeer=[],milkBig=null,milkFace=1;
+const milkLock=()=>!!milkSeq||!!(superBG&&superBG.k==='milk'&&!superBG.ended&&superBG.t<superBG.life);
 function startMilk(){faceTo(ghost.x);bear.faceS=bear.face;bear.weapon=null;bear.jello=null;bear.tx=bear.x;
-  for(const it of items)fxPlay('spark',it.x,it.y,.9,0,1);items=[];strike=null;milkSeq={t:0,f:bear.face||1};milkPlate=null}
+  for(const it of items)fxPlay('spark',it.x,it.y,.9,0,1);items=[];strike=null;milkFace=bear.face||1;milkSeq={t:0,f:milkFace};milkPlate=null}
 function milkUpdate(dt){
   if(milkSky){milkSky.t+=dt;if(milkSky.t>milkSky.d)milkSky=null}
   if(ghost.huhT>0)ghost.huhT-=dt;
@@ -17,7 +18,7 @@ function milkUpdate(dt){
   if(!m.pl&&m.t>=MILK_T.kneel){m.pl=1;const P=todd2Place('kneel_5'),f=m.f;milkPlate={x:bear.x+(P.x0+MILK_PLATE[0]*P.k)*S*f,y:GY+4*S+(P.y0+MILK_PLATE[1]*P.k)*S,w:MILK_PLATE[2]*P.k}}
   if(!m.huh&&m.t>=MILK_T.huh){m.huh=1;ghost.huhT=1.7;pop('HUH?',ghost.x,ghost.y+ghost.yOff-96*GK*S,'#9cffb0',46,1.4,true)}
   if(!m.bell&&m.t>=MILK_T.sleigh){m.bell=1;snd('sleighPass',.9);if(!bossMode&&SPR.slf_0)milkSky={t:0,d:2.9}}
-  if(m.t>=MILK_T.sup){milkSeq=null;milkDeer=[];startSuper('milk',SPR.x_milk,'milk')}}
+  if(m.t>=MILK_T.sup){milkSeq=null;milkDeer=[];if(milkPlate)fxPlay('spark',milkPlate.x,milkPlate.y-20*S,1,0,1);milkPlate=null;startSuper('milk',SPR.x_milk,'milk')}} /* the plate goes when the super starts (the milk & cookies fly across the band instead) */
 function milkKneelKey(){const m=milkSeq;if(!m||!SPR.c_todd_kneel_0||m.t>MILK_T.kneel+.25)return null;return 'kneel_'+Math.min(5,Math.floor(m.t/MILK_T.kneel*6))}
 function drawMilkPlate(){const p=milkPlate,A=SPR.x_milk;if(!p||!A)return;const w=p.w/.82*S,h=w/A.r;ctx.drawImage(A.img,p.x-w*.6,p.y-h*.98,w,h)}
 /* the little dark sleigh team crossing the level's sky (no glowing red nose anywhere) */
