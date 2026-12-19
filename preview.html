@@ -2436,12 +2436,14 @@ function update(dt){
   if(ghost.hold>0){ghost.hold-=dt;ghost.yOff=-280*S;if(ghost.hold<=0)$('hud').classList.remove('intro')}
   else if(state!=='bossintro'&&state!=='cave')ghost.yOff+=(0-ghost.yOff)*Math.min(1,dt*2.5);
   const gtx=W/2+Math.sin(ghost.t*(.55+Math.min(.9,(level-1)*.03)))*W*.27+Math.sin(ghost.t*1.9+1)*W*.05+(level>=3?(bear.x-W/2)*.15:0);
+  if(milkHoldX!=null&&!(milkSeq||milkLock()))milkHoldX=null; /* Milk & Cookies: Grumble settles on his side at HUH? and stays still until the super ends */
+  if(milkHoldX!=null&&!ghost.ko&&state==='play'){ghost.x+=(milkHoldX-ghost.x)*Math.min(1,dt*4)}else
   if(!ghost.ko&&state!=='bossintro'&&state!=='cave')ghost.x+=(gtx-ghost.x)*Math.min(1,dt*(ghostStunned()?(ghost.fxT>0&&(ghost.fx==='burn'||ghost.fx==='lit')?.04:.6):3)); /* pinned in place while the fireflies light him up */
   const gvx=(ghost.x-ghost.px)/Math.max(dt,1e-3); ghost.px=ghost.x;
   if(SPR.c_grum_float){const dx=bear.x-ghost.x;if(!ghost.ko&&Math.abs(dx)>40*S)ghost.face=Math.sign(dx)}
   else if(!ghost.ko&&Math.abs(gvx)>25)ghost.face=Math.sign(gvx);
   ghost.faceS=ghost.face; ghost.vx=gvx;
-  if(state!=='bossintro'&&state!=='cave')ghost.y=ghostBaseY()+Math.sin(ghost.t*1.3)*20*S+Math.sin(ghost.t*3.4)*6*S;
+  if(state!=='bossintro'&&state!=='cave')ghost.y=ghostBaseY()+(milkHoldX!=null?0:Math.sin(ghost.t*1.3)*20*S+Math.sin(ghost.t*3.4)*6*S);
   if(ghost.kdT!==undefined&&ghost.kdT>=0){ghost.kdT+=dt;const k=ghost.kdT,dep=k<.2?Math.sin(k/.2*Math.PI/2):Math.max(0,1-(k-.2)/2.2);ghost.kd=dep;ghost.y+=dep*(GY-ghost.y)*.42;if(k<.6)ghost.x+=(Math.random()-.5)*14*S;if(dep<=0)ghost.kdT=-1}else ghost.kd=0;
   if(ghost.pin){const p=ghost.pin;p.t+=dt;const dep=p.t<p.h?1:Math.max(0,1-(p.t-p.h)/.6);ghost.y+=dep*(GY-GPIN*GK*S-ghost.y);if(p.t>p.h&&dep<=0)ghost.pin=null}
   if(ghost.ko)ghost.koT+=dt;
@@ -3927,8 +3929,8 @@ loadSprite('x_milk','data:image/webp;base64,UklGRhYkAABXRUJQVlA4WAoAAAAQAAAApQAA
    then the super: a North Pole blizzard, Franky as Santa leans in yelling YOU'RE ON THE NAUGHTY LIST!, the MILK & COOKIES!! shout,
    and 8 reindeer charge Grumble from every side, one hit each, the 8th the big last hit (50 damage in all). */
 const milkSale=()=>Date.now()<TREE_TIL;
-const MILK_T={kneel:1.5,huh:1.4,sleigh:1.9,sup:4.4},MILK_PLATE=[273.5, 453.0, 109.0];
-let milkSeq=null,milkPlate=null,milkSky=null,milkDeer=[],milkBig=null,milkFace=1;
+const MILK_T={kneel:1.5,huh:1.5,sleigh:2.9,sup:5.4},MILK_PLATE=[273.5, 453.0, 109.0];
+let milkSeq=null,milkPlate=null,milkSky=null,milkDeer=[],milkBig=null,milkFace=1,milkHoldX=null,milkLaneC={};
 const milkLock=()=>!!milkSeq||!!(superBG&&superBG.k==='milk'&&!superBG.ended&&superBG.t<superBG.life);
 function startMilk(){faceTo(ghost.x);bear.faceS=bear.face;bear.weapon=null;bear.jello=null;bear.tx=bear.x;
   for(const it of items)fxPlay('spark',it.x,it.y,.9,0,1);items=[];strike=null;milkFace=bear.face||1;milkSeq={t:0,f:milkFace};milkPlate=null}
@@ -3939,15 +3941,20 @@ function milkUpdate(dt){
   const m=milkSeq;if(!m)return;if(state!=='play'){milkSeq=null;milkPlate=null;return}m.t+=dt;
   bear.tx=bear.x;bear.vx=0;ghost.throwT=Math.max(ghost.throwT,1.2);zapT=Math.max(zapT,2);strike=null;
   if(!m.drop&&m.t>=MILK_T.kneel*.55){m.drop=1;snd('plateDrop',.8)}
-  if(!m.pl&&m.t>=MILK_T.kneel){m.pl=1;const P=todd2Place('kneel_5'),f=m.f;milkPlate={x:bear.x+(P.x0+MILK_PLATE[0]*P.k)*S*f,y:GY+4*S+(P.y0+MILK_PLATE[1]*P.k)*S,w:MILK_PLATE[2]*P.k}}
-  if(!m.huh&&m.t>=MILK_T.huh){m.huh=1;ghost.huhT=1.7;pop('HUH?',ghost.x,ghost.y+ghost.yOff-96*GK*S,'#9cffb0',46,1.4,true)}
-  if(!m.bell&&m.t>=MILK_T.sleigh){m.bell=1;snd('sleighPass',.9);if(!bossMode&&SPR.slf_0)milkSky={t:0,d:2.9}}
+  if(!m.pl&&m.t>=MILK_T.kneel+.25){m.pl=1;const P=todd2Place('kneel_5'),f=m.f;milkPlate={x:bear.x+(P.x0+MILK_PLATE[0]*P.k)*S*f,y:GY+4*S+(P.y0+MILK_PLATE[1]*P.k)*S,w:MILK_PLATE[2]*P.k}}
+  if(!m.huh&&m.t>=MILK_T.huh){m.huh=1;ghost.huhT=2.6;milkHoldX=ghost.x<W/2?clamp(ghost.x,W*.18,W*.36):clamp(ghost.x,W*.64,W*.82);pop('HUH?',milkHoldX,ghost.y+ghost.yOff-96*GK*S,'#9cffb0',46,2.4,true)}
+  if(!m.bell&&m.t>=MILK_T.sleigh){m.bell=1;snd('sleighPass',.9);if(!bossMode&&SPR.slf_0)milkSky={t:0,d:2.5,v:milkLane()}}
   if(m.t>=MILK_T.sup){milkSeq=null;milkDeer=[];if(milkPlate)fxPlay('spark',milkPlate.x,milkPlate.y-20*S,1,0,1);milkPlate=null;startSuper('milk',SPR.x_milk,'milk')}} /* the plate goes when the super starts (the milk & cookies fly across the band instead) */
 function milkKneelKey(){const m=milkSeq;if(!m||!SPR.c_todd_kneel_0||m.t>MILK_T.kneel+.25)return null;return 'kneel_'+Math.min(5,Math.floor(m.t/MILK_T.kneel*6))}
 function drawMilkPlate(){const p=milkPlate,A=SPR.x_milk;if(!p||!A)return;const w=p.w/.82*S,h=w/A.r;ctx.drawImage(A.img,p.x-w*.6,p.y-h*.98,w,h)}
 /* the little dark sleigh team crossing the level's sky (no glowing red nose anywhere) */
+function milkLane(){const a=bgArt();if(!a)return .14;if(milkLaneC[a[0]]!=null)return milkLaneC[a[0]];let best=.14;const F=SPR[a[0]+'_front'];
+  if(F&&F.img.naturalWidth){try{const c=document.createElement('canvas'),cw=200,ch=100;c.width=cw;c.height=ch;const g=c.getContext('2d');g.drawImage(F.img,0,0,cw,ch);const d=g.getImageData(0,0,cw,ch).data;
+    let bv=-1;const hb=(Math.max(hudBottom(),0)+30*S);for(let r=6;r<55;r++){const v=r/ch;if(bgPt(.5,v).y<hb)continue;let open=0;for(let q=-3;q<=3;q++){const rr=clamp(r+q,0,ch-1);for(let x=0;x<cw;x++)if(d[(rr*cw+x)*4+3]<40)open++}
+      if(open>bv*1.04){bv=open;best=v}}}catch(e){}}
+  return milkLaneC[a[0]]=best}
 function drawMilkSky(){const s=milkSky;if(!s)return;const F=SPR['slf_'+(Math.floor(s.t*11)%6)];if(!F)return;const k=s.t/s.d,w=300*S*(PHONE?1.2:1),h=w/F.r,
-  x=-w+(W+w*2)*k,y=Math.max(hudBottom()+20*S,H*.14)+Math.sin(k*Math.PI)*-12*S;ctx.save();ctx.globalAlpha=Math.min(1,s.t/.3)*Math.min(1,(s.d-s.t)/.3)*.9;ctx.drawImage(F.img,x,y,w,h);ctx.restore()}
+  x=-w+(W+w*2)*k,y=(s.v!=null?Math.max(hudBottom()+14*S,bgPt(.5,s.v).y-h*.5):Math.max(hudBottom()+20*S,H*.14))+Math.sin(k*Math.PI)*-12*S;ctx.save();ctx.globalAlpha=Math.min(1,s.t/.3)*Math.min(1,(s.d-s.t)/.3)*.9;ctx.drawImage(F.img,x,y,w,h);ctx.restore()}
 /* the reindeer charges: one every half second after the slam, from every side in turn, straight at Grumble; the 8th is bigger */
 const DEER_FROM=[[-.14,.55],[1.14,.3],[-.14,.25],[1.14,.62],[-.14,.4],[1.14,.45],[-.14,.68],[1.14,.4]]; /* from the sides only, so each one reads as a galloping reindeer */
 function milkSuperUpdate(dt){const B=superBG;if(!B||B.k!=='milk')return;
@@ -3965,13 +3972,13 @@ function drawMilkDeer(){if(!superBG||superBG.k!=='milk')return;for(const r of mi
   ctx.save();ctx.globalAlpha=a;ctx.translate(r.x,r.y);ctx.scale(dir,1);ctx.rotate(ang);ctx.drawImage(F.img,-w*.62,-h*.45,w,h);ctx.restore()}}
 /* Franky as Santa, big and angry like the LIGHT-M-UP hero Todd, leaning in from the bottom corner on the side away from Grumble */
 function drawBigFranky(){const B=superBG;if(!B||B.k!=='milk'||B.ended||superFx){milkBig=null;return}
-  if(!milkBig){const gx=camPt(ghost.x,ghost.y+ghost.yOff).x;milkBig={t0:now,side:gx<W*.485?1:-1}}
-  const el=B.t-.85;if(el<0)return;const fi=Math.min(4,Math.floor(el/.32)),F=SPR['fs_'+fi];if(!F)return;
+  if(!milkBig){const gx=camPt(milkHoldX!=null?milkHoldX:ghost.x,ghost.y+ghost.yOff).x;milkBig={t0:now,side:gx<W/2?1:-1}}
+  const el=B.t-.85-2.3;if(el<0)return;const fi=Math.min(4,Math.floor(el/.32)),F=SPR['fs_'+fi];if(!F)return; /* Franky leans in once the MILK & COOKIES!! shout has gone, so the two never pile up */
   const hgt=Math.min(H*.64,(H-Math.max(hudBottom(),0))*.76),w=hgt*F.r,left=B.life-B.t,ease=u=>1-Math.pow(1-u,3),sl=(1-ease(Math.min(1,el/.3)))+(left<.4?1-ease(Math.max(0,left/.4)):0),
     side=milkBig.side,jit=fi===4?rnd(-1.5,1.5)*S:0;
   const x=side<0?-w*.12-sl*w:W+w*.12+sl*w,y=H-hgt+hgt*.04+jit;
   ctx.save();ctx.translate(x,y);if(side>0)ctx.scale(-1,1);ctx.drawImage(F.img,0,0,w,hgt);ctx.restore();
-  if(el>.64){const RR=Math.min(3,DPR*1.3),px=Math.max(28,52*TS),u=Math.min(1,(el-.64)/.18),a=Math.min(1,(left)/.4);
+  if(el>.5){const RR=Math.min(3,DPR*1.3),px=Math.max(28,52*TS),u=Math.min(1,(el-.5)/.18),a=clamp(left/.4,0,1);if(a<=0)return;
     for(const [i,t] of[[0,"YOU'RE ON THE"],[1,'NAUGHTY LIST!']]){const g=glossWord(t,i?'#ff3b3b':'#ffffff',px*(i?1.25:1)*RR),gw=g.c.width/RR,gh=g.c.height/RR,
       cx=side<0?clamp(w*.62,gw/2+10*S,W-gw/2-10*S):clamp(W-w*.62,gw/2+10*S,W-gw/2-10*S),cy=y-gh*(1.9-i*1.05);
       ctx.save();ctx.globalAlpha=a;ctx.translate(cx,cy);ctx.rotate(-.05*side);const sc=.6+.4*u+(i?Math.sin(now*20)*.015:0);ctx.scale(sc,sc);ctx.drawImage(g.c,-gw/2,-gh/2,gw,gh);ctx.restore()}}}
@@ -4952,7 +4959,7 @@ const SLOW=.5; /* pieces fly at half speed */
 const SHOTS=[{f:'c',z:1,r:0},{f:'ghost',z:1.6,r:-.075},{f:'mid',z:1.32,r:.05,fl:1},{f:'todd',z:1.55,r:.08},{f:'ghost',z:1.85,r:.045,fl:1},{f:'mid',z:1.4,r:-.06}];
 SUPERS.porcu.shots=SHOTS.filter(q=>q.f!=='todd'); /* user: no close-up of Todd just standing there grinning with the gun */
 SUPERS.lmu.shots=SHOTS.filter(q=>!q.fl&&q.f!=='todd');
-SUPERS.milk.shots=SHOTS.filter(q=>!q.fl&&q.f!=='todd'); /* Franky stays on the side away from Grumble, and the camera stays on the reindeer hits */ /* no mirrored angles: the big Todd stays on the side away from Grumble */
+SUPERS.milk.shots=[{f:'c',z:1,r:0}]; /* Franky stays on the side away from Grumble, and the camera stays on the reindeer hits */ /* no mirrored angles: the big Todd stays on the side away from Grumble */
 let superBG=null,GPIN=70; /* how far above the ground line Grumble's anchor sits when he's smashed flat */
 const SMT=[0,.22,.5,.68,.86,1.25,1.75],SMREACH=46; /* smash frame start times (s, frame 4 = the slam); how far in front of Todd his fists land (game units at normal size) */
 function startSuper(k,img,fly){track('super',{k});const D=SUPERS[k];if(!D||!SPR['sb_'+k])return superFlash(img,D&&D.col,0,fly);
@@ -5110,9 +5117,12 @@ function drawHits(){const B=superBG;if(!B||B.hits<2||B.t>B.life+.4)return;const 
   ctx.save();ctx.globalAlpha=a;ctx.translate(18*S+g.c.width/RR/2,top+g.c.height/RR/2);ctx.scale(bump,bump);ctx.drawImage(g.c,-g.c.width/RR/2,-g.c.height/RR/2,g.c.width/RR,g.c.height/RR);ctx.restore()}
 /* the anime shout: slams in big as the freeze ends, shudders, holds, then punches out */
 function drawShout(){const B=superBG;if(!B)return;const Q=SPR['ss_'+B.k];if(!Q)return;const t=B.t-.85,dur=2.3,inT=.22,outT=.28;if(t<0||t>dur+outT)return;
-  const top=Math.max(hudBottom(),8*S),w=Math.min(W*.42,(H-top)*.34*Q.r,700*S*1.4),h=w/Q.r;
+  const top=Math.max(hudBottom(),8*S);let w=Math.min(W*.42,(H-top)*.34*Q.r,700*S*1.4),h=w/Q.r;
   /* its spot is chosen once, on the side away from Grumble at the moment it lands, and never moves after */
   /* anchored once on the side where Todd isn't (for the LIGHT-M-UP the big hero Todd counts: he sits on the side away from Grumble) */
+  if(B.k==='milk'&&B.sx==null){const gx=camPt(ghost.x,ghost.y+ghost.yOff).x,br=104*GK*S,sd=gx<W/2?1:-1,room=sd>0?W-(gx+br)-28*S:(gx-br)-28*S;
+    B.mw=Math.max(140*S,Math.min(W*.52,room,(H-top)*.5*Q.r));B.sd=sd;B.sx=sd>0?W-B.mw/2-14*S:B.mw/2+14*S}
+  if(B.mw){w=B.mw;h=w/Q.r}
   if(B.sx==null){const tx=(B.k==='lmu'||B.k==='milk')?(camPt(ghost.x,ghost.y+ghost.yOff).x<W*.485?W:0):camPt(bear.x,GY).x;B.sd=tx>W*.5?-1:1;B.sx=B.sd<0?w/2+14*S:W-w/2-14*S}
   const ease=u=>1-Math.pow(1-u,3);let x=B.sx,sc=1,a=1;
   if(t<inT){const u=ease(t/inT);sc=1.35-.35*u;a=Math.min(1,t/(inT*.5))}
@@ -5222,7 +5232,6 @@ function render(){
   drawAngel();
   if(beamer)drawBeamer();
   drawPicnic();
-  drawMilkPlate();
   if(chap)drawChapterBack();
   if(bossI||drips.length)drawBossFX();
   drawAura();
@@ -5230,6 +5239,7 @@ function render(){
   else if(bear.gs>1.3){const k=Math.min(1,(bear.gs-1)/2),cx=bear.x,cy=GY-100*S*bear.gs,r=(120+Math.sin(now*8)*10)*S*bear.gs;const g=ctx.createRadialGradient(cx,cy,r*.15,cx,cy,r);const hue=(now*160)%360;g.addColorStop(0,`hsla(${hue},100%,70%,${.45*k})`);g.addColorStop(.6,`hsla(${(hue+60)%360},100%,60%,${.22*k})`);g.addColorStop(1,`hsla(${(hue+120)%360},100%,60%,0)`);ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(cx,cy,r*.75,r,0,0,TAU);ctx.fill()}
   for(const r of rings){const k=r.age/.6;ctx.save();ctx.globalAlpha=1-k;ctx.strokeStyle=r.air?'#ffd23f':'#fff3c4';ctx.lineWidth=(r.air?8:6)*S*(1-k*.6);ctx.beginPath();if(r.air)ctx.arc(r.x,r.air,(30+k*130)*S,0,TAU);else ctx.ellipse(r.x,GY+2*S,(40+k*220)*S,(8+k*22)*S,0,0,TAU);ctx.stroke();ctx.restore()}
   drawBear();
+  drawMilkPlate(); /* the plate sits in front of Todd, so it is never hidden behind him */
   drawTarget(1);
   if(bear.weapon&&bear.weapon.type==='magnet'&&bear.weapon.held.length&&!bear.ko){const m=muzzlePos();if(m)bear.weapon.held.forEach((t,i)=>{ctx.save();ctx.translate(m.x+(i-(bear.weapon.held.length-1)/2)*22*S,m.y-(14+i*6)*S);ctx.scale(S*.62,S*.62);ctx.rotate((i-1)*.25);drawJunk(t);ctx.restore()})}
   drawToddFX();
