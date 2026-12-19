@@ -26,17 +26,17 @@ function drawMilkSky(){const s=milkSky;if(!s)return;const F=SPR['slf_'+(Math.flo
 /* the reindeer charges: one every half second after the slam, from every side in turn, straight at Grumble; the 8th is bigger */
 const DEER_FROM=[[-.14,.55],[1.14,.3],[-.14,.25],[1.14,.62],[-.14,.4],[1.14,.45],[-.14,.68],[1.14,.4]]; /* from the sides only, so each one reads as a galloping reindeer */
 function milkSuperUpdate(dt){const B=superBG;if(!B||B.k!=='milk')return;
-  if(!B.ended&&state==='play'&&!ghost.ko){B.dn=B.dn||0;while(B.dn<8&&B.t>=(B.dn<7?1.05+B.dn*.65:5.75)){const i=B.dn++,fr=DEER_FROM[i],last=i===7,gx=ghost.x,gy=ghost.y+ghost.yOff,
+  if(!B.ended&&state==='play'&&!ghost.ko){B.dn=B.dn||0;while(B.dn<8&&B.t>=(B.dn<7?1.05+B.dn*.6:5.3)){const i=B.dn++,fr=DEER_FROM[i],last=i===7,gx=ghost.x,gy=ghost.y+ghost.yOff,
       x0=fr[0]*W,y0=Math.max(hudBottom(),0)+fr[1]*(GY-Math.max(hudBottom(),0)),d=last?.9:.75;
       milkDeer.push({i,last,x0,y0,x:x0,y:y0,tx:gx,ty:gy,t:0,d,hit:0});clip('gallop',last?.8:.5);if(i%3===0||last)clip('snort',.6,.1)}}
   for(const r of milkDeer){r.t+=dt;const k=Math.min(1,r.t/r.d);
-    if(!r.hit){r.x=r.x0+(r.tx-r.x0)*k;r.y=r.y0+(r.ty-r.y0)*k;if(k>=1){r.hit=1;r.vx=((r.tx-r.x0)<0?1:-1)*1300*S;r.vy=-380*S;
+    if(!r.hit){r.x=r.x0+(r.tx-r.x0)*k;r.y=r.y0+(r.ty-r.y0)*k;if(k>=1){r.hit=1;r.vx=((r.tx-r.x0)<0?1:-1)*2400*S;r.vy=-380*S;
       if(!ghost.ko&&state==='play'){const tot=superHit('milk');hitGhost({kind:'super',sup:1,last:r.last,dmg:r.last?tot*.4:tot*.6/7,x:r.tx,y:r.ty});fxPlay('spark',r.tx,r.ty,r.last?2.2:1.3,rnd(-.4,.4),1)}
       if(r.last){clip('thudB',.9);hitImpact(.22,1);flashT=Math.max(flashT,.14);shake=Math.max(shake,.9);haptic([90,40,160])}else{clip('thudS',.7);hitImpact(.05,.4);haptic(18)}}}
     else{r.x+=r.vx*dt;r.y+=r.vy*dt;r.vy+=900*S*dt}} /* after the hit it bounces off and gallops back out the way it came, upright (no spinning) */
-  milkDeer=milkDeer.filter(r=>!r.hit||r.t<r.d+1.4)}
+  milkDeer=milkDeer.filter(r=>(!r.hit||r.t<r.d+.7)&&superBG&&superBG.k==='milk'&&superBG.t<superBG.life)} /* every reindeer is gone by the time the super ends */
 function drawMilkDeer(){if(!superBG||superBG.k!=='milk')return;for(const r of milkDeer){const F=SPR['rd_'+(Math.floor(r.t*14+r.i)%6)];if(!F)continue;
-  const dir=(r.hit?-1:1)*((r.tx-r.x0)<0?-1:1),w=(r.last?330:250)*S,h=w/F.r,ang=r.hit?-.18:clamp(Math.atan2(r.ty-r.y0,Math.abs(r.tx-r.x0)),-.2,.2),a=r.hit?Math.max(0,Math.min(1,(r.d+1.4-r.t)/.3)):1;
+  const dir=(r.hit?-1:1)*((r.tx-r.x0)<0?-1:1),w=(r.last?330:250)*S,h=w/F.r,ang=r.hit?-.18:clamp(Math.atan2(r.ty-r.y0,Math.abs(r.tx-r.x0)),-.2,.2),a=r.hit?Math.max(0,Math.min(1,(r.d+.7-r.t)/.25)):1;
   ctx.save();ctx.globalAlpha=a;ctx.translate(r.x,r.y);ctx.scale(dir,1);ctx.rotate(ang);ctx.drawImage(F.img,-w*.62,-h*.45,w,h);ctx.restore()}}
 /* Franky as Santa, big and angry like the LIGHT-M-UP hero Todd, leaning in from the bottom corner on the side away from Grumble */
 function drawBigFranky(){const B=superBG;if(!B||B.k!=='milk'||B.ended||superFx){milkBig=null;return}
