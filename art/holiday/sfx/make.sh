@@ -17,5 +17,5 @@ enc -ss 0.2 -t 2.4 -i $S/18de4173*.mp3 -af "afade=t=in:d=0.15,afade=t=out:st=1.8
 enc -ss 0.15 -t 0.85 -i $S/ed3fde71*.mp3 -af "afade=t=out:st=0.6:d=0.25,volume=1.8" $O/snort.mp3
 enc -ss 0.05 -t 1.1 -i $S/8ee94590*.mp3 -af "afade=t=out:st=0.7:d=0.4,volume=0.8" $O/thudS.mp3
 enc -i $S/586c5dba*.mp3 -af "volume=0.7" $O/thudB.mp3
-# super cue: 7.5 s from the hit right after the break at 14.82 s
-enc -ss 14.82 -t 7.5 -i $S/a2b4a63a*.mp3 -af "afade=t=out:st=6.3:d=1.2,volume=0.85" $O/cue_milk.mp3
+# super cue: 9.4 s (user, Dec 19: longer super) from the hit right after the break at 14.82 s
+enc -ss 14.82 -t 9.4 -i $S/a2b4a63a*.mp3 -af "afade=t=out:st=8.2:d=1.2,volume=0.85" $O/cue_milk.mp3
