@@ -26,7 +26,7 @@ function drawMilkSky(){const s=milkSky;if(!s)return;const F=SPR['slf_'+(Math.flo
 /* the reindeer charges: one every half second after the slam, from every side in turn, straight at Grumble; the 8th is bigger */
 const DEER_FROM=[[-.12,.55],[1.12,.3],[-.12,.2],[1.12,.62],[.08,-.12],[.92,-.12],[-.12,.4],[1.12,.45]];
 function milkSuperUpdate(dt){const B=superBG;if(!B||B.k!=='milk')return;
-  if(!B.ended&&state==='play'&&!ghost.ko){B.dn=B.dn||0;while(B.dn<8&&B.t>=1.05+B.dn*.5){const i=B.dn++,fr=DEER_FROM[i],last=i===7,gx=ghost.x,gy=ghost.y+ghost.yOff,
+  if(!B.ended&&state==='play'&&!ghost.ko){B.dn=B.dn||0;while(B.dn<8&&B.t>=(B.dn<7?1.05+B.dn*.65:5.75)){const i=B.dn++,fr=DEER_FROM[i],last=i===7,gx=ghost.x,gy=ghost.y+ghost.yOff,
       x0=fr[0]*W,y0=Math.max(hudBottom(),0)+fr[1]*(GY-Math.max(hudBottom(),0)),d=last?.55:.42;
       milkDeer.push({i,last,x0,y0,x:x0,y:y0,tx:gx,ty:gy,t:0,d,hit:0});clip('gallop',last?.8:.5);if(i%3===0||last)clip('snort',.6,.1)}}
   for(const r of milkDeer){r.t+=dt;const k=Math.min(1,r.t/r.d);

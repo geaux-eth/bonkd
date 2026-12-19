@@ -3948,7 +3948,7 @@ function drawMilkSky(){const s=milkSky;if(!s)return;const F=SPR['slf_'+(Math.flo
 /* the reindeer charges: one every half second after the slam, from every side in turn, straight at Grumble; the 8th is bigger */
 const DEER_FROM=[[-.12,.55],[1.12,.3],[-.12,.2],[1.12,.62],[.08,-.12],[.92,-.12],[-.12,.4],[1.12,.45]];
 function milkSuperUpdate(dt){const B=superBG;if(!B||B.k!=='milk')return;
-  if(!B.ended&&state==='play'&&!ghost.ko){B.dn=B.dn||0;while(B.dn<8&&B.t>=1.05+B.dn*.5){const i=B.dn++,fr=DEER_FROM[i],last=i===7,gx=ghost.x,gy=ghost.y+ghost.yOff,
+  if(!B.ended&&state==='play'&&!ghost.ko){B.dn=B.dn||0;while(B.dn<8&&B.t>=(B.dn<7?1.05+B.dn*.65:5.75)){const i=B.dn++,fr=DEER_FROM[i],last=i===7,gx=ghost.x,gy=ghost.y+ghost.yOff,
       x0=fr[0]*W,y0=Math.max(hudBottom(),0)+fr[1]*(GY-Math.max(hudBottom(),0)),d=last?.55:.42;
       milkDeer.push({i,last,x0,y0,x:x0,y:y0,tx:gx,ty:gy,t:0,d,hit:0});clip('gallop',last?.8:.5);if(i%3===0||last)clip('snort',.6,.1)}}
   for(const r of milkDeer){r.t+=dt;const k=Math.min(1,r.t/r.d);
@@ -4940,7 +4940,7 @@ function superFlash(img,col,word,fly){superFx={t:0,d:.85,img,col:col||'#ffd23f',
    Code only places, scales, spins and fades the real art. */
 /* fz = the freeze sting, sl = the shout slam (the user's picks from the sound samples: F2 F3 F6, S2 S3) */
 /* bar = the super's own barrage of strikes on Grumble after the slam ([count, art pieces flung, hit effect]); Booster Beam uses the beam's own hits */
-const SUPERS={milk:{col:'#e8463f',hold:5.6,mode:'wind',gnd:.866,fz:'supF3',sl:'supS2',shots:null},lmu:{col:'#ffb000',hold:4.6,mode:'wind',gnd:.86,fz:'supF6',sl:'supS2'},beam:{col:'#ffd23f',hold:3.1,mode:'wind',gnd:.86,fz:'supF3',sl:'supS2'},beans:{col:'#ff7a1a',hold:5.6,mode:'erupt',gnd:.82,fz:'supF2',sl:'supS2',smash:[2.25,4.05],shots:[{f:'c',z:1,r:0},{f:'mid',z:1.1,r:-.045},{f:'mid',z:1.12,r:.05,fl:1},{f:'c',z:1.06,r:.03}]},
+const SUPERS={milk:{col:'#e8463f',hold:6.6,mode:'wind',gnd:.866,fz:'supF3',sl:'supS2',shots:null},lmu:{col:'#ffb000',hold:4.6,mode:'wind',gnd:.86,fz:'supF6',sl:'supS2'},beam:{col:'#ffd23f',hold:3.1,mode:'wind',gnd:.86,fz:'supF3',sl:'supS2'},beans:{col:'#ff7a1a',hold:5.6,mode:'erupt',gnd:.82,fz:'supF2',sl:'supS2',smash:[2.25,4.05],shots:[{f:'c',z:1,r:0},{f:'mid',z:1.1,r:-.045},{f:'mid',z:1.12,r:.05,fl:1},{f:'c',z:1.06,r:.03}]},
   porcu:{col:'#a86b3c',hold:5,mode:'radial',gnd:.86,fz:'supF6',sl:'supS3',bar:[9,[0,0,2],'quill',.26,'quill']},ivy:{col:'#4fbf5a',hold:4,mode:'wind',gnd:.9,fz:'supF2',sl:'supS3',bar:[6,[4,0,4],'spark',.28,'ivy']}};
 const SLOW=.5; /* pieces fly at half speed */
 /* the camera: every second hit of a super is a "major strike" and hard-cuts to the next angle, like the Marvel vs. Capcom
