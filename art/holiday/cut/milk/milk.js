@@ -19,7 +19,7 @@ function milkUpdate(dt){
   if(!m.huh&&m.t>=MILK_T.huh){m.huh=1;ghost.huhT=1.7;pop('HUH?',ghost.x,ghost.y+ghost.yOff-96*GK*S,'#9cffb0',46,1.4,true)}
   if(!m.bell&&m.t>=MILK_T.sleigh){m.bell=1;snd('sleighPass',.9);if(!bossMode&&SPR.slf_0)milkSky={t:0,d:2.9}}
   if(m.t>=MILK_T.sup){milkSeq=null;milkDeer=[];if(milkPlate)fxPlay('spark',milkPlate.x,milkPlate.y-20*S,1,0,1);milkPlate=null;startSuper('milk',SPR.x_milk,'milk')}} /* the plate goes when the super starts (the milk & cookies fly across the band instead) */
-function milkKneelKey(){const m=milkSeq;if(!m||!SPR.c_todd_kneel_0||m.t>MILK_T.kneel+.25)return null;return 'kneel_'+Math.min(5,Math.floor(m.t/MILK_T.kneel*6))}
+function milkKneelKey(){const m=milkSeq;if(!m||!SPR.c_todd_kneel_0||m.t>MILK_T.kneel+.25)return null;const c=[.12,.24,.52,.64,.76];let i=0;while(i<5&&m.t>=c[i])i++;return 'kneel_'+i} /* quick reach down, a beat while he sets the plate on the ground, quick back up (was 6 even .25 s steps: slow and robotic) */
 function drawMilkPlate(){const p=milkPlate,A=SPR.x_milk;if(!p||!A)return;const w=p.w/.82*S,h=w/A.r;ctx.drawImage(A.img,p.x-w*.6,p.y-h*.98,w,h)}
 /* the little dark sleigh team crossing the level's sky (no glowing red nose anywhere) */
 function drawMilkSky(){const s=milkSky;if(!s)return;const F=SPR['slf_'+(Math.floor(s.t*11)%6)];if(!F)return;const k=s.t/s.d,w=300*S*(PHONE?1.2:1),h=w/F.r,
