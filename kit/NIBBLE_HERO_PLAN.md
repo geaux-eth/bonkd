@@ -83,3 +83,11 @@ Every step is automatic. A person never has to fix anything by hand.
 ## 9. Still open
 - The "something else" in the price (USD and/or waffles, and how much).
 - Can a holder pay to remake a hero that already exists (new art)? Today's plan: no, one hero per token.
+
+## What Nibble This Studio sheets give us (CD, Dec 20)
+- One picture per sheet, frames on a grid split by thin grey lines (not separate files). 2 to 16 frames, default 6: up to 5 frames = one row; 6 to 10 = two rows (6 = 3 columns x 2 rows, our layout); 11 to 16 = 4 columns.
+- Cells and placement are close, not pixel-exact (AI drawing). Our pipeline already handles that: split on the grey lines, then line every frame up on its anchors (eyes, crown, feet) and match Todd's height, as we do with Canva sheets.
+- No transparent background on Studio sheets (only Forge objects). White is workable: we flood-cut from the cell edge to the thick black outline and add our own sticker edge anyway. Nice to have from CD: a flat key colour (magenta #FF00FF) option, so white glints and eyes can never leak.
+- Price: 1 sheet = 1 credit + 1 for the tool = 2 credits. Our manifest is 48 generations (about 62 with retries), so about 96 to 124 credits per hero, if the tool credit is charged per sheet (to confirm with CD).
+- Two sheets from the same references come out close but not identical, so QA must compare across sheets (head size, colours, outline weight), not just within one.
+- Rigged puppet exports (Gamifier): exact cells, scale and baseline, facing right, PNG, no credits; BONKD's come out on white. Our rule is characters drawn whole, never cut and pasted, so puppets are only for moves where the pieces can't be seen to slide, and only after a 2x art check of a real export. AI sheets stay the default.
