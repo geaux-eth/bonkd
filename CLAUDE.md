@@ -88,6 +88,9 @@
 
 ## Milk & Cookies fixes (user, Dec 19 evening; PREVIEW)
 - HUH? no longer sits on Grumble's face: it goes HUH_UP (170) x GK above his hood, or, when the HUD leaves no room above (phones, Grumble high), beside his head toward the middle (200 x GK out, at head height).
+- Franky v5 (user, Dec 19): each drawing once, in order: fs_0 lean in, fs_1 spot, fs_2 POINT (reindeer 1), fs_3 JAB (reindeer 2; held, with a 14-unit shove toward Grumble for reindeer 3), then fs_1 and fs_0 as he leans out. fs_4 is never used (user: its pupils look wrong; no flipping between two drawings). He stays until 5.7 (FRANKY_T.out, was 5.0) and his line starts .3 s after he arrives, so it stays up ~3 s.
+- NAUGHTY LIST line: above Franky's hat when there's room under the HUD; otherwise (phones) beside his head toward the middle, scaled to fit inside 60% of the width; never under the HUD.
+- Cut-in band: FX_HOLD.milk .55 s extra freeze; the milk & cookies fly in, hold dead centre for the extra time, then fly out; the super clock (B.t) waits during the extra hold so every timing after the slam is unchanged.
 - Kneel no longer slow and robotic: MILK_T kneel .76 (was 1.5, six even .25 s steps); frame times .12 / .12 / .28 (sets the plate down) / .12 / .12, then the stand frame; HUH? at .9, sleigh 2.3, super 4.8 (everything after moved .6 s earlier, same gaps).
 
 ## v84 LIVE (user, Dec 19: "Ship them to the site and the arcade"): 'TIS THE SEASON + MILK & COOKIES
