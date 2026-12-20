@@ -3923,7 +3923,7 @@ loadSprite('x_milk','data:image/webp;base64,UklGRhYkAABXRUJQVlA4WAoAAAAQAAAApQAA
    then the super: a North Pole blizzard, Franky as Santa leans in yelling YOU'RE ON THE NAUGHTY LIST!, the MILK & COOKIES!! shout,
    and 8 reindeer charge Grumble from every side, one hit each, the 8th the big last hit (50 damage in all). */
 const milkSale=()=>Date.now()<TREE_TIL;
-const MILK_T={kneel:1.5,huh:1.5,sleigh:2.9,sup:5.4},MILK_PLATE=[273.5, 453.0, 109.0];
+let HUH_UP=170;const MILK_T={kneel:.76,huh:.9,sleigh:2.3,sup:4.8},MILK_PLATE=[273.5, 453.0, 109.0];
 let milkSeq=null,milkPlate=null,milkSky=null,milkDeer=[],milkBig=null,milkFace=1,milkHoldX=null,milkLaneC={};
 const milkLock=()=>!!milkSeq||!!(superBG&&superBG.k==='milk'&&!superBG.ended&&superBG.t<superBG.life);
 function startMilk(){faceTo(ghost.x);bear.faceS=bear.face;bear.weapon=null;bear.jello=null;bear.tx=bear.x;
@@ -3936,10 +3936,10 @@ function milkUpdate(dt){
   bear.tx=bear.x;bear.vx=0;ghost.throwT=Math.max(ghost.throwT,1.2);zapT=Math.max(zapT,2);strike=null;
   if(!m.drop&&m.t>=MILK_T.kneel*.55){m.drop=1;snd('plateDrop',.8)}
   if(!m.pl&&m.t>=MILK_T.kneel+.25){m.pl=1;const P=todd2Place('kneel_5'),f=m.f;milkPlate={x:bear.x+(P.x0+MILK_PLATE[0]*P.k)*S*f,y:GY+4*S+(P.y0+MILK_PLATE[1]*P.k)*S,w:MILK_PLATE[2]*P.k}}
-  if(!m.huh&&m.t>=MILK_T.huh){m.huh=1;ghost.huhT=2.6;milkHoldX=ghost.x<W/2?clamp(ghost.x,W*.18,W*.36):clamp(ghost.x,W*.64,W*.82);pop('HUH?',milkHoldX,ghost.y+ghost.yOff-96*GK*S,'#9cffb0',46,2.4,true)}
+  if(!m.huh&&m.t>=MILK_T.huh){m.huh=1;ghost.huhT=2.6;milkHoldX=ghost.x<W/2?clamp(ghost.x,W*.18,W*.36):clamp(ghost.x,W*.64,W*.82);{const gy=ghost.y+ghost.yOff,up=gy-HUH_UP*GK*S,room=up-34*S>hudBottom()+6*S,sd=milkHoldX<W/2?1:-1;pop('HUH?',room?milkHoldX:milkHoldX+sd*200*GK*S,room?up:gy-70*GK*S,'#9cffb0',46,2.4,true)} /* HUH? sits over his hood, or beside his head (toward the middle) when the HUD leaves no room above */}
   if(!m.bell&&m.t>=MILK_T.sleigh){m.bell=1;snd('sleighPass',.9);if(!bossMode&&SPR.slf_0)milkSky={t:0,d:2.5,v:milkLane()}}
   if(m.t>=MILK_T.sup){milkSeq=null;milkDeer=[];if(milkPlate)fxPlay('spark',milkPlate.x,milkPlate.y-20*S,1,0,1);milkPlate=null;startSuper('milk',SPR.x_milk,'milk')}} /* the plate goes when the super starts (the milk & cookies fly across the band instead) */
-function milkKneelKey(){const m=milkSeq;if(!m||!SPR.c_todd_kneel_0||m.t>MILK_T.kneel+.25)return null;return 'kneel_'+Math.min(5,Math.floor(m.t/MILK_T.kneel*6))}
+function milkKneelKey(){const m=milkSeq;if(!m||!SPR.c_todd_kneel_0||m.t>MILK_T.kneel+.25)return null;const c=[.12,.24,.52,.64,.76];let i=0;while(i<5&&m.t>=c[i])i++;return 'kneel_'+i} /* quick reach down, a beat while he sets the plate on the ground, quick back up (was 6 even .25 s steps: slow and robotic) */
 function drawMilkPlate(){const p=milkPlate,A=SPR.x_milk;if(!p||!A)return;const w=p.w/.82*S,h=w/A.r;ctx.drawImage(A.img,p.x-w*.6,p.y-h*.98,w,h)}
 /* the little dark sleigh team crossing the level's sky (no glowing red nose anywhere) */
 function milkLane(){const a=bgArt();if(!a)return .14;if(milkLaneC[a[0]]!=null)return milkLaneC[a[0]];let best=.14;const F=SPR[a[0]+'_front'];
@@ -3952,7 +3952,7 @@ function drawMilkSky(){const s=milkSky;if(!s)return;const F=SPR['slf_'+(Math.flo
 /* the reindeer charges: one every half second after the slam, from every side in turn, straight at Grumble; the 8th is bigger */
 const DEER_FROM=[[-.14,.55],[1.14,.3],[-.14,.25],[1.14,.62],[-.14,.4],[1.14,.45],[-.14,.68],[1.14,.4]];
 /* v4 (user, Dec 19): the shout first, then Franky leans in; his point sends reindeer 1 and his two jabs send 2 and 3 (they burst out from behind him); then he leans out and 4-8 keep coming, the 8th the big last hit */
-const DEER_T=[3.3,3.9,4.5,5.1,5.65,6.2,6.75,7.35],FRANKY_T={in:2.55,out:5.0}; /* from the sides only, so each one reads as a galloping reindeer */
+const DEER_T=[3.3,3.9,4.5,5.1,5.65,6.2,6.75,7.35],FRANKY_T={in:2.55,out:5.7}; /* from the sides only, so each one reads as a galloping reindeer */
 function milkSuperUpdate(dt){const B=superBG;if(!B||B.k!=='milk')return;
   if(!B.ended&&state==='play'&&!ghost.ko){B.dn=B.dn||0;while(B.dn<8&&B.t>=DEER_T[B.dn]){const i=B.dn++,fs=milkBig?milkBig.side:1,fr=i<3?[fs>0?1.14:-.14,[.32,.5,.22][i]]:DEER_FROM[i],last=i===7,gx=ghost.x,gy=ghost.y+ghost.yOff,
       x0=fr[0]*W,y0=Math.max(hudBottom(),0)+fr[1]*(GY-Math.max(hudBottom(),0)),d=last?.9:.75;
@@ -3971,15 +3971,21 @@ function drawBigFranky(){const B=superBG;if(!B||B.k!=='milk'||B.ended||superFx){
   if(!milkBig){const gx=camPt(milkHoldX!=null?milkHoldX:ghost.x,ghost.y+ghost.yOff).x;milkBig={t0:now,side:gx<W/2?1:-1}}
   const T=B.t,FI=FRANKY_T.in,FO=FRANKY_T.out;if(T<FI||T>FO+.4)return;
   /* poses: lean in, spot, POINT (reindeer 1), hold, JAB (2), hold, JAB (3), hold, lean out (sheet frames 1,2,4,5,6; frame 3 dropped) */
-  const fi=T<FI+.3?0:T<DEER_T[0]?1:T<DEER_T[0]+.45?2:T<DEER_T[1]?4:T<DEER_T[1]+.35?3:T<DEER_T[2]?4:T<DEER_T[2]+.35?3:4,F=SPR['fs_'+fi];if(!F)return;
+  const fi=T<FI+.3?0:T<DEER_T[0]?1:T<DEER_T[1]?2:T<FO?3:T<FO+.18?1:0,F=SPR['fs_'+fi];if(!F)return; /* each drawing once, in order: lean in, spot, POINT (reindeer 1), JAB (reindeer 2; held, with a shove for reindeer 3), then spot and lean back out. fs_4 is never used (user: its pupils look wrong; no flipping between two drawings) */
   const hgt=Math.min(H*.64,(H-Math.max(hudBottom(),0))*.76),w=hgt*F.r,ease=u=>1-Math.pow(1-u,3),
-    sl=(1-ease(Math.min(1,(T-FI)/.3)))+(T>FO?ease(Math.min(1,(T-FO)/.35)):0),side=milkBig.side,jit=fi===3?rnd(-1.5,1.5)*S:0;
-  const x=side<0?-w*.12-sl*w:W+w*.12+sl*w,y=H-hgt+hgt*.04+jit;
+    sl=(1-ease(Math.min(1,(T-FI)/.3)))+(T>FO?ease(Math.min(1,(T-FO)/.35)):0),side=milkBig.side,jit=0,shove=(Math.max(0,1-Math.abs(T-DEER_T[1])/.18)+Math.max(0,1-Math.abs(T-DEER_T[2])/.18))*14*S;
+  const x=(side<0?-w*.12-sl*w:W+w*.12+sl*w)-side*shove,y=H-hgt+hgt*.04+jit;
   ctx.save();ctx.translate(x,y);if(side>0)ctx.scale(-1,1);ctx.drawImage(F.img,0,0,w,hgt);ctx.restore();
-  const el=T-(FI+.4);if(el>0){const RR=Math.min(3,DPR*1.3),px=Math.max(28,52*TS),u=Math.min(1,el/.18),a=T>FO?clamp(1-(T-FO)/.3,0,1):1;if(a<=0)return;
-    for(const [i,t] of[[0,"YOU'RE ON THE"],[1,'NAUGHTY LIST!']]){const g=glossWord(t,i?'#ff3b3b':'#ffffff',px*(i?1.25:1)*RR),gw=g.c.width/RR,gh=g.c.height/RR,
-      cx=side<0?clamp(w*.62,gw/2+10*S,W-gw/2-10*S):clamp(W-w*.62,gw/2+10*S,W-gw/2-10*S),cy=y-gh*(1.9-i*1.05);
-      ctx.save();ctx.globalAlpha=a;ctx.translate(cx,cy);ctx.rotate(-.05*side);const sc=.6+.4*u+(i?Math.sin(now*20)*.015:0);ctx.scale(sc,sc);ctx.drawImage(g.c,-gw/2,-gh/2,gw,gh);ctx.restore()}}}
+  const el=T-(FI+.3);if(el>0){const RR=Math.min(3,DPR*1.3),px=Math.max(28,52*TS),u=Math.min(1,el/.18),a=T>FO?clamp(1-(T-FO)/.3,0,1):1;if(a<=0)return;
+    /* the line sits above Franky's hat; when the HUD leaves no room there (phones) it sits beside his head, toward the middle, never under the HUD */
+    const G=[glossWord("YOU'RE ON THE",'#ffffff',px*RR),glossWord('NAUGHTY LIST!','#ff3b3b',px*1.25*RR)],gw=G.map(g=>g.c.width/RR),gh=G.map(g=>g.c.height/RR),tl=Math.max(hudBottom(),0)+8*S,
+      blockH=gh[0]*.95+gh[1],above=y-gh[1]*.2-blockH>=tl;
+    let fit=1,cx0,cy0;
+    if(above){cx0=side<0?w*.62:W-w*.62;cy0=y-gh[1]*.2-blockH}
+    else{const edge=side<0?w*.86:W-w*.86,room=W*.6-w*.86;fit=Math.min(1,room/Math.max(gw[0],gw[1]));const bw=Math.max(gw[0],gw[1])*fit;cx0=side<0?edge+bw/2+6*S:edge-bw/2-6*S;cy0=Math.max(tl,y+hgt*.06)}
+    let yy=cy0;
+    for(let i=0;i<2;i++){const g=G[i],ww=gw[i]*fit,hh=gh[i]*fit,cx=clamp(cx0,ww/2+10*S,W-ww/2-10*S),cy=yy+hh/2;yy+=hh*(i?1:.95);
+      ctx.save();ctx.globalAlpha=a;ctx.translate(cx,cy);ctx.rotate(-.05*side);const sc=(.6+.4*u+(i?Math.sin(now*20)*.015:0))*fit;ctx.scale(sc,sc);ctx.drawImage(g.c,-gw[i]/2,-gh[i]/2,gw[i],gh[i]);ctx.restore()}}}
 
 const HERO_FMT=1,HERO_TABLES={T2A,T2MZ,T2MZK,LMU_TANK,CROWN,T2HOLE,T2AMMO,BKEYE,T2S};
 const HERO_BASE_T=JSON.parse(JSON.stringify(HERO_TABLES));var HERO_BASE_A={};
@@ -4942,7 +4948,8 @@ function drawFxs(){for(const f of fxs){const A=FXA[f.k],i=Math.min(A.n-1,Math.fl
 /* how hard a hit lands: freeze frames and shake, scaled to the weapon */
 function hitImpact(stop,sh){hitStop=Math.max(hitStop,stop);shake=Math.max(shake,sh)}
 /* the super flash: everything freezes, the screen dims, a flash, and the hero's cut-in slides across a slanted band */
-function superFlash(img,col,word,fly){superFx={t:0,d:.85,img,col:col||'#ffd23f',word,fly};flashT=Math.max(flashT,.08)}
+const FX_HOLD={milk:.55}; /* extra freeze so the cut-in object holds still in the middle of the band long enough to read (user, Dec 19: milk & cookies) */
+function superFlash(img,col,word,fly){superFx={t:0,d:.85+(FX_HOLD[fly]||0),img,col:col||'#ffd23f',word,fly};flashT=Math.max(flashT,.08)}
 /* SUPERS (store items only): the level backdrop fades out and the super's own painted Gemini backdrop (sb_<k>) fades in
    behind the characters, its loose pieces (sp_<k>N) fly through it, and the anime shout (ss_<k>) slams in when the freeze ends.
    Code only places, scales, spins and fades the real art. */
@@ -4983,7 +4990,7 @@ function drawTarget(front){if(!strike||!SPR.fx_tgt_y||strike.t<strike.warn*.2)re
   ctx.drawImage(F.img,cx-w/2,cy-h/2,w,h);ctx.restore()}
 function drawWoodsFront(){const a=bgArt(),A=a&&SPR[a[0]+'_front'];if(!A||!a)return;const I=A.img,iw=I.naturalWidth,ih=I.naturalHeight,dy=a[1]*ih,gy=GY+8*BSC;if(a[2]){ctx.save();ctx.translate(W,0);ctx.scale(-1,1)}
   const k=bgFit(iw,ih,dy,gy),w=iw*k,h=ih*k;ctx.drawImage(I,(W-w)/2,gy-dy*k,w,h);if(a[2])ctx.restore()}
-function superUpdate(dt){const B=superBG;if(!B)return;B.t+=dt;
+function superUpdate(dt){const B=superBG;if(!B)return;if(superFx&&FX_HOLD[superFx.fly]&&superFx.t<FX_HOLD[superFx.fly])return;B.t+=dt;
   if(!B.ended&&(ghost.ko||(state!=='play'&&state!=='story'))){B.ended=1;B.bar=0;B.bolts=[];B.life=Math.min(B.life,B.t);if(cueSrc)try{cueSrc.stop(AC.currentTime+.3)}catch(e){}}
   if(!B.slam&&B.t>=.85){B.slam=1;shake=Math.max(shake,.55);clip(B.D.sl,.9)||clip('boom',.75);SUPER_SND[B.k]&&SUPER_SND[B.k]();haptic([80,30,120])}
   const live=B.t<B.life;if(live){B.spawn-=dt;while(B.spawn<=0){B.spawn+=B.D.mode==='erupt'?.08:.11;superPiece(B)}}
@@ -5137,7 +5144,7 @@ function drawSuper(){const F=superFx;if(!F)return;const t=F.t,k=Math.min(1,t/.12
   ctx.transform(1,0,-sk,1,0,0);
   const I=F.img&&F.img.img;
   /* an object cut-in (the ivy blanket, the shouting porcupine) flies across the band: in fast, a beat in the middle, out fast */
-  if(I&&F.fly){const u=Math.min(1,t/F.d),c=2*u-1,q=Math.sign(c)*Math.pow(Math.abs(c),1.7),ih=bh*(F.fly==='porcu'?1.35:1.15),iw=ih*F.img.r;
+  if(I&&F.fly){const u=Math.min(1,t/F.d),hd=FX_HOLD[F.fly]||0,mid=F.d/2,c=hd?(t<mid-hd/2?(t-(mid-hd/2))/(mid-hd/2):t>mid+hd/2?(t-(mid+hd/2))/(F.d-mid-hd/2):0):2*u-1,q=Math.sign(c)*Math.pow(Math.abs(c),1.7),ih=bh*(F.fly==='porcu'?1.35:1.15),iw=ih*F.img.r;
     ctx.save();ctx.translate(-slide*W*1.2+q*W*.75,0);
     if(F.fly==='porcu'){ctx.rotate(-.3+u*.6+Math.sin(t*40)*.03)}else{ctx.rotate(Math.sin(t*13)*.1);ctx.scale(1+Math.sin(t*21)*.05,1-Math.sin(t*21)*.07)}
     ctx.drawImage(I,-iw/2,-ih/2,iw,ih);ctx.restore()}

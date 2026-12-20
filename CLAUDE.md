@@ -98,6 +98,9 @@
 - Milk & Cookies joined HELP (both files), so an owner gets it from Booster even when Todd is unarmed (it was missing: owners only got it while already armed). Measured in a 4,000-pick test: ~4% of drops for an owner.
 - Live checks: milk super did 50 damage and cleared, tree 5 x 3.5 = 17.5, store lists MILK & COOKIES (Legendary, 20,000), lumps stay 0 (3 Nibbles -> 6 free lives), no page errors.
 
+## v85 LIVE (user, Dec 19: "ship that")
+- play.html = play head + preview body again, keeping LUMP_LIVE=false and the v82 bar flash off. Live now has the Dec 19 evening Milk & Cookies fixes: HUH? clear of Grumble's face, the quicker kneel, Franky v5 (each pose once, no fs_4), the NAUGHTY LIST line placement and length, and the cut-in hold (FX_HOLD). Previous live file: scratchpad work/play_v84.html.
+
 ## Tournaments plan (user, Nov 30)
 - plans/tournaments.md: tournaments are a clean slate with rules set per tournament; a BASIC tournament carries in nothing earned (no hard mode, no beaten-the-game perks, no owned supers).
 
