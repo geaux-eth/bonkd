@@ -919,8 +919,7 @@
    "held_item": "tree",
    "refs": [
     "hero_full",
-    "item:tree",
-    "h_tree"
+    "item:tree"
    ],
    "anchors": [
     "feet",
@@ -952,5 +951,6 @@
    ],
    "tier": "seasonal"
   }
- ]
+ ],
+ "max_own_refs": 2
 }
