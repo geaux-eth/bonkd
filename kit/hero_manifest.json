@@ -1379,14 +1379,14 @@
    ],
    "tier": "core",
    "nt_request": {
-    "action": "Fires the Light-M-Upper, a spinning firefly machine gun, yelling",
+    "action": "Fires the Light-M-Upper, a spinning wooden toy firefly blaster, yelling",
     "frames": [
      "braced, barrels starting to spin, mouth shut",
      "barrels spinning, mouth opening",
-     "firing, recoil back, yelling",
-     "firing, recoil forward, yelling",
-     "firing, recoil back, X eyes, wide-open mouth",
-     "firing, recoil forward, yelling"
+     "fireflies streaming out, recoil back, yelling",
+     "fireflies streaming out, recoil forward, yelling",
+     "fireflies streaming out, recoil back, X eyes, wide-open mouth",
+     "fireflies streaming out, recoil forward, yelling"
     ],
     "facing": "right",
     "frame_count": 6,
