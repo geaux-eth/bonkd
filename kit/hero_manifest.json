@@ -24,7 +24,14 @@
     "feet",
     "crown"
    ],
-   "tier": "core"
+   "tier": "core",
+   "nt_request": {
+    "action": "Stands, full body, arms relaxed at the sides",
+    "frames": [],
+    "facing": "right",
+    "frame_count": 1,
+    "background": "magenta"
+   }
   },
   {
    "id": "hero_head",
@@ -40,7 +47,14 @@
    "anchors": [
     "center"
    ],
-   "tier": "core"
+   "tier": "core",
+   "nt_request": {
+    "action": "Head only, dazed, small lump and dizzy stars",
+    "frames": [],
+    "facing": "right",
+    "frame_count": 1,
+    "background": "magenta"
+   }
   },
   {
    "id": "hero_avatar",
@@ -56,7 +70,14 @@
    "anchors": [
     "center"
    ],
-   "tier": "core"
+   "tier": "core",
+   "nt_request": {
+    "action": "Bust portrait, friendly, looking at the viewer",
+    "frames": [],
+    "facing": "right",
+    "frame_count": 1,
+    "background": "magenta"
+   }
   },
   {
    "id": "walk",
@@ -73,7 +94,21 @@
     "feet",
     "crown"
    ],
-   "tier": "core"
+   "tier": "core",
+   "nt_request": {
+    "action": "Walks forward, empty hands, arms swinging gently",
+    "frames": [
+     "contact: near foot forward, heel down",
+     "down: weight on the near foot, knees bent",
+     "passing: far leg swings past",
+     "up: rising on the near foot",
+     "contact: far foot forward, heel down",
+     "passing: near leg swings past"
+    ],
+    "facing": "right",
+    "frame_count": 6,
+    "background": "magenta"
+   }
   },
   {
    "id": "run",
@@ -90,7 +125,21 @@
     "feet",
     "crown"
    ],
-   "tier": "core"
+   "tier": "core",
+   "nt_request": {
+    "action": "Runs forward in a determined sprint, arms pumping",
+    "frames": [
+     "push off: near foot behind, far knee up",
+     "flight: both feet off the ground, body leaning forward",
+     "landing on the far foot",
+     "push off: far foot behind, near knee up",
+     "flight: both feet off the ground",
+     "landing on the near foot"
+    ],
+    "facing": "right",
+    "frame_count": 6,
+    "background": "magenta"
+   }
   },
   {
    "id": "bonked",
@@ -107,7 +156,21 @@
     "feet",
     "crown"
    ],
-   "tier": "core"
+   "tier": "core",
+   "nt_request": {
+    "action": "Gets bonked on the head and goes dizzy",
+    "frames": [
+     "standing, surprised, something hits the top of the head",
+     "head jolts down, eyes squeezed shut",
+     "a lump pops up on the head",
+     "dizzy: eyes spiral, body wobbles left",
+     "dizzy stars circle the head, body wobbles right",
+     "shakes it off, lump and stars still there"
+    ],
+    "facing": "right",
+    "frame_count": 6,
+    "background": "magenta"
+   }
   },
   {
    "id": "ko",
@@ -124,7 +187,21 @@
     "feet",
     "crown"
    ],
-   "tier": "core"
+   "tier": "core",
+   "nt_request": {
+    "action": "Gets knocked out and falls over",
+    "frames": [
+     "hit: head snaps back, X eyes",
+     "knees buckle",
+     "tipping backwards",
+     "falling, arms up",
+     "flat on the back on the ground, X eyes",
+     "lying still, small stars over the head"
+    ],
+    "facing": "right",
+    "frame_count": 6,
+    "background": "magenta"
+   }
   },
   {
    "id": "throw",
@@ -141,7 +218,21 @@
     "feet",
     "crown"
    ],
-   "tier": "core"
+   "tier": "core",
+   "nt_request": {
+    "action": "Overhand throw",
+    "frames": [
+     "standing, item in the near paw at the side",
+     "winds up: near arm back behind the head",
+     "leans back, weight on the back foot",
+     "arm whips forward over the shoulder",
+     "release: arm fully forward, item leaving the paw",
+     "follow through: arm down across the body"
+    ],
+    "facing": "right",
+    "frame_count": 6,
+    "background": "magenta"
+   }
   },
   {
    "id": "cheer",
@@ -158,7 +249,21 @@
     "feet",
     "crown"
    ],
-   "tier": "core"
+   "tier": "core",
+   "nt_request": {
+    "action": "Celebrates a win",
+    "frames": [
+     "fists clenched at the chest, big grin",
+     "both arms shoot up",
+     "small jump, feet off the ground",
+     "landing, arms still up",
+     "fist pump with the near arm",
+     "both arms up again, eyes closed, laughing"
+    ],
+    "facing": "right",
+    "frame_count": 6,
+    "background": "magenta"
+   }
   },
   {
    "id": "angry",
@@ -175,7 +280,21 @@
     "feet",
     "crown"
    ],
-   "tier": "core"
+   "tier": "core",
+   "nt_request": {
+    "action": "Shakes a fist in anger",
+    "frames": [
+     "scowling, fist raised",
+     "fist shakes forward",
+     "fist pulls back",
+     "fist shakes forward again, teeth gritted",
+     "stomps one foot",
+     "fist raised high, yelling"
+    ],
+    "facing": "right",
+    "frame_count": 6,
+    "background": "magenta"
+   }
   },
   {
    "id": "shock",
@@ -192,7 +311,21 @@
     "feet",
     "crown"
    ],
-   "tier": "core"
+   "tier": "core",
+   "nt_request": {
+    "action": "Trembles in shock, oh no",
+    "frames": [
+     "eyes wide, paws up at the cheeks",
+     "trembles left",
+     "trembles right",
+     "mouth open wide in a gasp",
+     "trembles left",
+     "trembles right, still gasping"
+    ],
+    "facing": "right",
+    "frame_count": 6,
+    "background": "magenta"
+   }
   },
   {
    "id": "sit_eat",
@@ -209,7 +342,21 @@
     "feet",
     "crown"
    ],
-   "tier": "core"
+   "tier": "core",
+   "nt_request": {
+    "action": "Sits on a picnic blanket eating a square waffle",
+    "frames": [
+     "sitting, square waffle held in both paws",
+     "raises the waffle to the mouth",
+     "bites the corner",
+     "chewing, eyes closed happily",
+     "swallows, smiling",
+     "raises the waffle again"
+    ],
+    "facing": "right",
+    "frame_count": 6,
+    "background": "magenta"
+   }
   },
   {
    "id": "sit_huh",
@@ -226,7 +373,21 @@
     "feet",
     "crown"
    ],
-   "tier": "core"
+   "tier": "core",
+   "nt_request": {
+    "action": "Sits holding a square waffle and is startled",
+    "frames": [
+     "sitting, calm, waffle in both paws",
+     "notices something, eyes open wider",
+     "head turns toward the sky",
+     "startled: eyebrows up, mouth open in 'Huh?'",
+     "leans back a little",
+     "holds the startled look"
+    ],
+    "facing": "right",
+    "frame_count": 6,
+    "background": "magenta"
+   }
   },
   {
    "id": "eat_beans",
@@ -243,7 +404,21 @@
     "feet",
     "crown"
    ],
-   "tier": "core"
+   "tier": "core",
+   "nt_request": {
+    "action": "Squeezes a can of beans so the beans shoot into the mouth, Popeye style",
+    "frames": [
+     "holds the can up in the near paw",
+     "squeezes the can, mouth opening",
+     "beans shoot out of the can in an arc",
+     "beans fly into the open mouth",
+     "mouth closed, cheeks full",
+     "swallows, flexes the near arm"
+    ],
+    "facing": "right",
+    "frame_count": 6,
+    "background": "magenta"
+   }
   },
   {
    "id": "smash",
@@ -260,7 +435,21 @@
     "feet",
     "crown"
    ],
-   "tier": "core"
+   "tier": "core",
+   "nt_request": {
+    "action": "Giant leap and ground smash",
+    "frames": [
+     "crouches low, arms back",
+     "leaps up, arms raised",
+     "at the top of the leap, both fists together over the head",
+     "coming down, fists leading",
+     "both fists slam the ground",
+     "stands up from the smash"
+    ],
+    "facing": "right",
+    "frame_count": 6,
+    "background": "magenta"
+   }
   },
   {
    "id": "eat_gum",
@@ -277,7 +466,21 @@
     "feet",
     "crown"
    ],
-   "tier": "core"
+   "tier": "core",
+   "nt_request": {
+    "action": "Chews a giant gumball",
+    "frames": [
+     "holds a big gumball up",
+     "pops it in the mouth",
+     "chewing, cheeks bulging left",
+     "chewing, cheeks bulging right",
+     "chewing, eyes half closed",
+     "chewing, grinning"
+    ],
+    "facing": "right",
+    "frame_count": 6,
+    "background": "magenta"
+   }
   },
   {
    "id": "blow",
@@ -294,7 +497,21 @@
     "feet",
     "crown"
    ],
-   "tier": "core"
+   "tier": "core",
+   "nt_request": {
+    "action": "Blows a big bubble-gum bubble",
+    "frames": [
+     "lips pursed",
+     "small bubble appears",
+     "bubble grows to head size",
+     "bubble bigger than the head",
+     "bubble at its biggest, eyes crossed",
+     "bubble floats away off the lips"
+    ],
+    "facing": "right",
+    "frame_count": 6,
+    "background": "magenta"
+   }
   },
   {
    "id": "eat_oat",
@@ -311,7 +528,21 @@
     "feet",
     "crown"
    ],
-   "tier": "core"
+   "tier": "core",
+   "nt_request": {
+    "action": "Drinks a juice box",
+    "frames": [
+     "holds a juice box in the near paw",
+     "straw to the mouth",
+     "sipping, eyes closed",
+     "sipping hard, box crumpling",
+     "box squeezed flat, smiling",
+     "lowers the empty box, happy sigh"
+    ],
+    "facing": "right",
+    "frame_count": 6,
+    "background": "magenta"
+   }
   },
   {
    "id": "h_pie",
@@ -329,7 +560,14 @@
     "feet",
     "crown"
    ],
-   "tier": "core"
+   "tier": "core",
+   "nt_request": {
+    "action": "Standing holding the Pie of Justice; paws on its real grips",
+    "frames": [],
+    "facing": "right",
+    "frame_count": 1,
+    "background": "magenta"
+   }
   },
   {
    "id": "w_pie",
@@ -347,7 +585,21 @@
     "feet",
     "crown"
    ],
-   "tier": "core"
+   "tier": "core",
+   "nt_request": {
+    "action": "Walks forward holding the Pie of Justice, paws on its grips in every frame",
+    "frames": [
+     "contact: near foot forward, heel down, same grip",
+     "down: weight on the near foot, knees bent, same grip",
+     "passing: far leg swings past, same grip",
+     "up: rising on the near foot, same grip",
+     "contact: far foot forward, heel down, same grip",
+     "passing: near leg swings past, same grip"
+    ],
+    "facing": "right",
+    "frame_count": 6,
+    "background": "magenta"
+   }
   },
   {
    "id": "h_banana",
@@ -365,7 +617,14 @@
     "feet",
     "crown"
    ],
-   "tier": "core"
+   "tier": "core",
+   "nt_request": {
+    "action": "Standing holding the Nana-rang; paws on its real grips",
+    "frames": [],
+    "facing": "right",
+    "frame_count": 1,
+    "background": "magenta"
+   }
   },
   {
    "id": "w_banana",
@@ -383,7 +642,21 @@
     "feet",
     "crown"
    ],
-   "tier": "core"
+   "tier": "core",
+   "nt_request": {
+    "action": "Walks forward holding the Nana-rang, paws on its grips in every frame",
+    "frames": [
+     "contact: near foot forward, heel down, same grip",
+     "down: weight on the near foot, knees bent, same grip",
+     "passing: far leg swings past, same grip",
+     "up: rising on the near foot, same grip",
+     "contact: far foot forward, heel down, same grip",
+     "passing: near leg swings past, same grip"
+    ],
+    "facing": "right",
+    "frame_count": 6,
+    "background": "magenta"
+   }
   },
   {
    "id": "h_jello",
@@ -401,7 +674,14 @@
     "feet",
     "crown"
    ],
-   "tier": "core"
+   "tier": "core",
+   "nt_request": {
+    "action": "Standing holding the Peach Wobbler; paws on its real grips",
+    "frames": [],
+    "facing": "right",
+    "frame_count": 1,
+    "background": "magenta"
+   }
   },
   {
    "id": "w_jello",
@@ -419,7 +699,21 @@
     "feet",
     "crown"
    ],
-   "tier": "core"
+   "tier": "core",
+   "nt_request": {
+    "action": "Walks forward holding the Peach Wobbler, paws on its grips in every frame",
+    "frames": [
+     "contact: near foot forward, heel down, same grip",
+     "down: weight on the near foot, knees bent, same grip",
+     "passing: far leg swings past, same grip",
+     "up: rising on the near foot, same grip",
+     "contact: far foot forward, heel down, same grip",
+     "passing: near leg swings past, same grip"
+    ],
+    "facing": "right",
+    "frame_count": 6,
+    "background": "magenta"
+   }
   },
   {
    "id": "h_bun",
@@ -437,7 +731,14 @@
     "feet",
     "crown"
    ],
-   "tier": "core"
+   "tier": "core",
+   "nt_request": {
+    "action": "Standing holding the Honey Bun Grenades; paws on its real grips",
+    "frames": [],
+    "facing": "right",
+    "frame_count": 1,
+    "background": "magenta"
+   }
   },
   {
    "id": "w_bun",
@@ -455,7 +756,21 @@
     "feet",
     "crown"
    ],
-   "tier": "core"
+   "tier": "core",
+   "nt_request": {
+    "action": "Walks forward holding the Honey Bun Grenades, paws on its grips in every frame",
+    "frames": [
+     "contact: near foot forward, heel down, same grip",
+     "down: weight on the near foot, knees bent, same grip",
+     "passing: far leg swings past, same grip",
+     "up: rising on the near foot, same grip",
+     "contact: far foot forward, heel down, same grip",
+     "passing: near leg swings past, same grip"
+    ],
+    "facing": "right",
+    "frame_count": 6,
+    "background": "magenta"
+   }
   },
   {
    "id": "h_zooka",
@@ -475,7 +790,14 @@
     "barrel_hole",
     "muzzle"
    ],
-   "tier": "core"
+   "tier": "core",
+   "nt_request": {
+    "action": "Standing holding the Barn-zooka (2 hands, on the shoulder); paws on its real grips",
+    "frames": [],
+    "facing": "right",
+    "frame_count": 1,
+    "background": "magenta"
+   }
   },
   {
    "id": "w_zooka",
@@ -495,7 +817,21 @@
     "barrel_hole",
     "muzzle"
    ],
-   "tier": "core"
+   "tier": "core",
+   "nt_request": {
+    "action": "Walks forward holding the Barn-zooka (2 hands, on the shoulder), paws on its grips in every frame",
+    "frames": [
+     "contact: near foot forward, heel down, same grip",
+     "down: weight on the near foot, knees bent, same grip",
+     "passing: far leg swings past, same grip",
+     "up: rising on the near foot, same grip",
+     "contact: far foot forward, heel down, same grip",
+     "passing: near leg swings past, same grip"
+    ],
+    "facing": "right",
+    "frame_count": 6,
+    "background": "magenta"
+   }
   },
   {
    "id": "h_bucket",
@@ -514,7 +850,14 @@
     "crown",
     "bucket_eye"
    ],
-   "tier": "core"
+   "tier": "core",
+   "nt_request": {
+    "action": "Standing holding the Noggin Bucket (worn); paws on its real grips",
+    "frames": [],
+    "facing": "right",
+    "frame_count": 1,
+    "background": "magenta"
+   }
   },
   {
    "id": "w_bucket",
@@ -533,7 +876,21 @@
     "crown",
     "bucket_eye"
    ],
-   "tier": "core"
+   "tier": "core",
+   "nt_request": {
+    "action": "Walks forward holding the Noggin Bucket (worn), paws on its grips in every frame",
+    "frames": [
+     "contact: near foot forward, heel down, same grip",
+     "down: weight on the near foot, knees bent, same grip",
+     "passing: far leg swings past, same grip",
+     "up: rising on the near foot, same grip",
+     "contact: far foot forward, heel down, same grip",
+     "passing: near leg swings past, same grip"
+    ],
+    "facing": "right",
+    "frame_count": 6,
+    "background": "magenta"
+   }
   },
   {
    "id": "h_mitt",
@@ -551,7 +908,14 @@
     "feet",
     "crown"
    ],
-   "tier": "core"
+   "tier": "core",
+   "nt_request": {
+    "action": "Standing holding the Yoink Mitt; paws on its real grips",
+    "frames": [],
+    "facing": "right",
+    "frame_count": 1,
+    "background": "magenta"
+   }
   },
   {
    "id": "w_mitt",
@@ -569,7 +933,21 @@
     "feet",
     "crown"
    ],
-   "tier": "core"
+   "tier": "core",
+   "nt_request": {
+    "action": "Walks forward holding the Yoink Mitt, paws on its grips in every frame",
+    "frames": [
+     "contact: near foot forward, heel down, same grip",
+     "down: weight on the near foot, knees bent, same grip",
+     "passing: far leg swings past, same grip",
+     "up: rising on the near foot, same grip",
+     "contact: far foot forward, heel down, same grip",
+     "passing: near leg swings past, same grip"
+    ],
+    "facing": "right",
+    "frame_count": 6,
+    "background": "magenta"
+   }
   },
   {
    "id": "h_magnet",
@@ -587,7 +965,14 @@
     "feet",
     "crown"
    ],
-   "tier": "core"
+   "tier": "core",
+   "nt_request": {
+    "action": "Standing holding the Junk Magnet; paws on its real grips",
+    "frames": [],
+    "facing": "right",
+    "frame_count": 1,
+    "background": "magenta"
+   }
   },
   {
    "id": "w_magnet",
@@ -605,7 +990,21 @@
     "feet",
     "crown"
    ],
-   "tier": "core"
+   "tier": "core",
+   "nt_request": {
+    "action": "Walks forward holding the Junk Magnet, paws on its grips in every frame",
+    "frames": [
+     "contact: near foot forward, heel down, same grip",
+     "down: weight on the near foot, knees bent, same grip",
+     "passing: far leg swings past, same grip",
+     "up: rising on the near foot, same grip",
+     "contact: far foot forward, heel down, same grip",
+     "passing: near leg swings past, same grip"
+    ],
+    "facing": "right",
+    "frame_count": 6,
+    "background": "magenta"
+   }
   },
   {
    "id": "h_paddle",
@@ -623,7 +1022,14 @@
     "feet",
     "crown"
    ],
-   "tier": "core"
+   "tier": "core",
+   "nt_request": {
+    "action": "Standing holding the Ping Pong Paddle; paws on its real grips",
+    "frames": [],
+    "facing": "right",
+    "frame_count": 1,
+    "background": "magenta"
+   }
   },
   {
    "id": "w_paddle",
@@ -641,7 +1047,21 @@
     "feet",
     "crown"
    ],
-   "tier": "core"
+   "tier": "core",
+   "nt_request": {
+    "action": "Walks forward holding the Ping Pong Paddle, paws on its grips in every frame",
+    "frames": [
+     "contact: near foot forward, heel down, same grip",
+     "down: weight on the near foot, knees bent, same grip",
+     "passing: far leg swings past, same grip",
+     "up: rising on the near foot, same grip",
+     "contact: far foot forward, heel down, same grip",
+     "passing: near leg swings past, same grip"
+    ],
+    "facing": "right",
+    "frame_count": 6,
+    "background": "magenta"
+   }
   },
   {
    "id": "h_ivy",
@@ -661,7 +1081,14 @@
     "barrel_hole",
     "muzzle"
    ],
-   "tier": "core"
+   "tier": "core",
+   "nt_request": {
+    "action": "Standing holding the Poison Ivy Blanket Launcher (2 hands); paws on its real grips",
+    "frames": [],
+    "facing": "right",
+    "frame_count": 1,
+    "background": "magenta"
+   }
   },
   {
    "id": "w_ivy",
@@ -681,7 +1108,21 @@
     "barrel_hole",
     "muzzle"
    ],
-   "tier": "core"
+   "tier": "core",
+   "nt_request": {
+    "action": "Walks forward holding the Poison Ivy Blanket Launcher (2 hands), paws on its grips in every frame",
+    "frames": [
+     "contact: near foot forward, heel down, same grip",
+     "down: weight on the near foot, knees bent, same grip",
+     "passing: far leg swings past, same grip",
+     "up: rising on the near foot, same grip",
+     "contact: far foot forward, heel down, same grip",
+     "passing: near leg swings past, same grip"
+    ],
+    "facing": "right",
+    "frame_count": 6,
+    "background": "magenta"
+   }
   },
   {
    "id": "h_porcu",
@@ -701,7 +1142,14 @@
     "barrel_hole",
     "muzzle"
    ],
-   "tier": "core"
+   "tier": "core",
+   "nt_request": {
+    "action": "Standing holding the Porcu-Popper (1 hand); paws on its real grips",
+    "frames": [],
+    "facing": "right",
+    "frame_count": 1,
+    "background": "magenta"
+   }
   },
   {
    "id": "w_porcu",
@@ -721,7 +1169,21 @@
     "barrel_hole",
     "muzzle"
    ],
-   "tier": "core"
+   "tier": "core",
+   "nt_request": {
+    "action": "Walks forward holding the Porcu-Popper (1 hand), paws on its grips in every frame",
+    "frames": [
+     "contact: near foot forward, heel down, same grip",
+     "down: weight on the near foot, knees bent, same grip",
+     "passing: far leg swings past, same grip",
+     "up: rising on the near foot, same grip",
+     "contact: far foot forward, heel down, same grip",
+     "passing: near leg swings past, same grip"
+    ],
+    "facing": "right",
+    "frame_count": 6,
+    "background": "magenta"
+   }
   },
   {
    "id": "h_beans",
@@ -739,7 +1201,14 @@
     "feet",
     "crown"
    ],
-   "tier": "core"
+   "tier": "core",
+   "nt_request": {
+    "action": "Standing holding the Mega Beans can; paws on its real grips",
+    "frames": [],
+    "facing": "right",
+    "frame_count": 1,
+    "background": "magenta"
+   }
   },
   {
    "id": "w_beans",
@@ -757,7 +1226,21 @@
     "feet",
     "crown"
    ],
-   "tier": "core"
+   "tier": "core",
+   "nt_request": {
+    "action": "Walks forward holding the Mega Beans can, paws on its grips in every frame",
+    "frames": [
+     "contact: near foot forward, heel down, same grip",
+     "down: weight on the near foot, knees bent, same grip",
+     "passing: far leg swings past, same grip",
+     "up: rising on the near foot, same grip",
+     "contact: far foot forward, heel down, same grip",
+     "passing: near leg swings past, same grip"
+    ],
+    "facing": "right",
+    "frame_count": 6,
+    "background": "magenta"
+   }
   },
   {
    "id": "h_shoe",
@@ -776,7 +1259,14 @@
     "crown",
     "muzzle"
    ],
-   "tier": "core"
+   "tier": "core",
+   "nt_request": {
+    "action": "Standing holding the Shoe Horn (2 hands); paws on its real grips",
+    "frames": [],
+    "facing": "right",
+    "frame_count": 1,
+    "background": "magenta"
+   }
   },
   {
    "id": "w_shoe",
@@ -795,7 +1285,21 @@
     "crown",
     "muzzle"
    ],
-   "tier": "core"
+   "tier": "core",
+   "nt_request": {
+    "action": "Walks forward holding the Shoe Horn (2 hands), paws on its grips in every frame",
+    "frames": [
+     "contact: near foot forward, heel down, same grip",
+     "down: weight on the near foot, knees bent, same grip",
+     "passing: far leg swings past, same grip",
+     "up: rising on the near foot, same grip",
+     "contact: far foot forward, heel down, same grip",
+     "passing: near leg swings past, same grip"
+    ],
+    "facing": "right",
+    "frame_count": 6,
+    "background": "magenta"
+   }
   },
   {
    "id": "h_lmu",
@@ -814,7 +1318,14 @@
     "crown",
     "muzzle"
    ],
-   "tier": "core"
+   "tier": "core",
+   "nt_request": {
+    "action": "Standing holding the Light-M-Upper (2 hands, backpack); paws on its real grips",
+    "frames": [],
+    "facing": "right",
+    "frame_count": 1,
+    "background": "magenta"
+   }
   },
   {
    "id": "w_lmu",
@@ -833,7 +1344,21 @@
     "crown",
     "muzzle"
    ],
-   "tier": "core"
+   "tier": "core",
+   "nt_request": {
+    "action": "Walks forward holding the Light-M-Upper (2 hands, backpack), paws on its grips in every frame",
+    "frames": [
+     "contact: near foot forward, heel down, same grip",
+     "down: weight on the near foot, knees bent, same grip",
+     "passing: far leg swings past, same grip",
+     "up: rising on the near foot, same grip",
+     "contact: far foot forward, heel down, same grip",
+     "passing: near leg swings past, same grip"
+    ],
+    "facing": "right",
+    "frame_count": 6,
+    "background": "magenta"
+   }
   },
   {
    "id": "f_lmu",
@@ -852,7 +1377,21 @@
     "crown",
     "muzzle"
    ],
-   "tier": "core"
+   "tier": "core",
+   "nt_request": {
+    "action": "Fires the Light-M-Upper, a spinning firefly machine gun, yelling",
+    "frames": [
+     "braced, barrels starting to spin, mouth shut",
+     "barrels spinning, mouth opening",
+     "firing, recoil back, yelling",
+     "firing, recoil forward, yelling",
+     "firing, recoil back, X eyes, wide-open mouth",
+     "firing, recoil forward, yelling"
+    ],
+    "facing": "right",
+    "frame_count": 6,
+    "background": "magenta"
+   }
   },
   {
    "id": "h_throw",
@@ -869,7 +1408,14 @@
     "feet",
     "crown"
    ],
-   "tier": "core"
+   "tier": "core",
+   "nt_request": {
+    "action": "Standing wind-up pose, throwing arm back",
+    "frames": [],
+    "facing": "right",
+    "frame_count": 1,
+    "background": "magenta"
+   }
   },
   {
    "id": "h_bucket_hat",
@@ -907,7 +1453,14 @@
     "barrel_angle",
     "muzzle"
    ],
-   "tier": "seasonal"
+   "tier": "seasonal",
+   "nt_request": {
+    "action": "Standing holding 'TIS THE SEASON, the wrapping-paper crate launcher (2 hands, on the shoulder: near paw on the pistol grip, far paw on the front grip); its open mouth EMPTY (the game draws the tree in it)",
+    "frames": [],
+    "facing": "right",
+    "frame_count": 1,
+    "background": "magenta"
+   }
   },
   {
    "id": "w_tree",
@@ -929,7 +1482,21 @@
     "barrel_angle",
     "muzzle"
    ],
-   "tier": "seasonal"
+   "tier": "seasonal",
+   "nt_request": {
+    "action": "Walks forward holding 'TIS THE SEASON (2 hands, on the shoulder), paws on its grips in every frame",
+    "frames": [
+     "contact: near foot forward, heel down, same grip",
+     "down: weight on the near foot, knees bent, same grip",
+     "passing: far leg swings past, same grip",
+     "up: rising on the near foot, same grip",
+     "contact: far foot forward, heel down, same grip",
+     "passing: near leg swings past, same grip"
+    ],
+    "facing": "right",
+    "frame_count": 6,
+    "background": "magenta"
+   }
   },
   {
    "id": "kneel_milk",
@@ -949,8 +1516,23 @@
     "eyes",
     "plate"
    ],
-   "tier": "seasonal"
+   "tier": "seasonal",
+   "nt_request": {
+    "action": "Kneels, sets a plate of Christmas cookies and a glass of milk on the ground, then stands back up",
+    "frames": [
+     "standing, holding the plate and glass in both paws",
+     "bends at the knees",
+     "kneeling, plate low",
+     "sets the plate and glass on the ground",
+     "rises, paws empty",
+     "standing, paws at the sides"
+    ],
+    "facing": "right",
+    "frame_count": 6,
+    "background": "magenta"
+   }
   }
  ],
- "max_own_refs": 2
+ "max_own_refs": 2,
+ "nt_request_note": "Fields a game sends to Nibble This generate (CD, Dec 21): action, frame by frame (one line per frame), facing, frame count, background. Nibble This adds the style rules and the Nibble's own character sheets, writes the final prompt and runs the PG-13 check. Up to 2 of our references (refs)."
 }
